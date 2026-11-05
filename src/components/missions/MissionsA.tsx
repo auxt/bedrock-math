@@ -60,7 +60,7 @@ export function Shortcut({ band, onDone }: MP) {
         <p>You save <strong>{fmt(round(saved))} m</strong>, which is {Math.round((saved / walk) * 100)}% of the walk round the edge. The two sides and the diagonal make a right-angled triangle, so across² = {L}² + {W}² = {big(L * L + W * W)}.</p>
       )}
       explore="Keep the walk at 180 m and change the shape: try 160 by 20, then 90 by 90. When is the saving biggest compared with the walk?"
-      generalise={SHORTCUT_GEN} reflectPlaceholder="On the way to the shops there’s a field that…" />
+      generalise={SHORTCUT_GEN} reflectPlaceholder="On the way to school there’s a field that…" />
   );
 }
 

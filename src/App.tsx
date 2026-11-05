@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BY_ID } from './data/concepts';
-import { MapIcon, MeIcon, ParentIcon, ReviewIcon } from './components/Icons';
+import { LearnIcon, MapIcon, MeIcon, ParentIcon, ReviewIcon } from './components/Icons';
+import { Explain, Topics } from './screens/Topics';
 import { update, useAppState } from './engine/store';
 import { Home } from './screens/Home';
 import { Lesson } from './screens/Lesson';
@@ -67,11 +68,14 @@ export function App() {
   else if (route === 'parent') screen = <Parent state={state} />;
   else if (route === 'me' || route.startsWith('me-')) screen = <Me state={state} section={route.slice(3) || undefined} />;
   else if (route === 'report') screen = <Report state={state} />;
+  else if (route === 'topics') screen = <Topics state={state} />;
+  else if (route.startsWith('explain-') && BY_ID[route.slice(8)]) screen = <Explain key={route} state={state} id={route.slice(8)} />;
   else if (learnId && BY_ID[learnId]) screen = <Lesson key={learnId} state={state} id={learnId} />;
   else screen = <Home state={state} />;
 
   const nav = [
     { href: '#home', label: 'Map', icon: <MapIcon />, on: route === 'home' || !!learnId || route.startsWith('placement') },
+    { href: '#topics', label: 'Learn', icon: <LearnIcon />, on: route === 'topics' || route.startsWith('explain-') },
     { href: '#review', label: 'Checkup', icon: <ReviewIcon />, on: route === 'review' },
     { href: '#parent', label: 'Parents', icon: <ParentIcon />, on: route === 'parent' },
     { href: '#me', label: 'Me', icon: <MeIcon />, on: route.startsWith('me') || route === 'report' }

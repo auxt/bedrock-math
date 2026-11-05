@@ -1,5 +1,5 @@
-// Bedrock Math offline support. Version 49367d59c2.
-const VERSION = '49367d59c2';
+// Bedrock Math offline support. Version e03f56968d.
+const VERSION = 'e03f56968d';
 const CACHE = 'bedrock-' + VERSION;
 const ASSETS = [
   "./",

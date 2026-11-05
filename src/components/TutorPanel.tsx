@@ -6,7 +6,7 @@ import './tutor.css';
 
 interface Bubble { role: 'user' | 'assistant'; text: string; checked?: number; replaced?: boolean; retried?: boolean }
 
-export function TutorPanel({ ctx, onClose }: { ctx: TutorContext; onClose: () => void }) {
+export function TutorPanel({ ctx, onClose, chips: customChips }: { ctx: TutorContext; onClose: () => void; chips?: string[] }) {
   const dev = useDevice();
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [draft, setDraft] = useState('');
@@ -22,9 +22,9 @@ export function TutorPanel({ ctx, onClose }: { ctx: TutorContext; onClose: () =>
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [bubbles, live, pending]);
   useEffect(() => { inputRef.current?.focus({ preventScroll: true }); }, []);
 
-  const chips = ctx.revealed
+  const chips = customChips ?? (ctx.revealed
     ? ['Explain it another way', 'Why are the other answers wrong?', 'Where would I use this?']
-    : [ctx.tried.length ? 'Why was my answer wrong?' : 'I don’t know where to start', 'Give me a small hint', 'Explain the idea behind it'];
+    : [ctx.tried.length ? 'Why was my answer wrong?' : 'I don’t know where to start', 'Give me a small hint', 'Explain the idea behind it']);
 
   async function send(text: string) {
     const q = text.trim();

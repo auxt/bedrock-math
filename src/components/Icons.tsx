@@ -5,3 +5,4 @@ export const ReviewIcon = () => <svg viewBox="0 0 24 24" {...base}><path d="M12 
 export const ParentIcon = () => <svg viewBox="0 0 24 24" {...base}><circle cx="9" cy="8" r="3" /><path d="M3 19c0-3 3-5 6-5s6 2 6 5" /><circle cx="17" cy="9" r="2.5" /><path d="M16 14c3 0 5 2 5 4.5" /></svg>;
 export const MeIcon = () => <svg viewBox="0 0 24 24" {...base}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>;
 export const BackIcon = () => <svg viewBox="0 0 24 24" width="18" height="18" {...base} strokeWidth={2}><path d="M15 6l-6 6 6 6" /></svg>;
+export const LearnIcon = () => <svg viewBox="0 0 24 24" {...base}><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 0 1 4 17.5z" /><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" /></svg>;

@@ -1,8 +1,10 @@
 import { BY_ID, CONCEPTS } from '../data/concepts';
+import { SHORT } from '../data/lessons/short';
 import { offTrack, statusOf, STATUS_WORD, TRACK_LABEL } from '../engine/graph';
 import type { AppState, Status } from '../engine/types';
 
-const W = 60, H = 52, STEP = 45, GAP = 14, LEFT = 104, TOP = 26;
+// Hexes are big enough to carry the topic's short name.
+const W = 80, H = 69, STEP = 60, GAP = 14, LEFT = 92, TOP = 26;
 const TIER_LABEL = ['Bedrock', 'Age 11–12', 'Age 12–13', 'Age 13–14', 'Age 14–16', 'A-level', 'University', 'Degree tracks'];
 const MAX_TIER = Math.max(...CONCEPTS.map((c) => c.tier));
 const STRANDS = ['Number', 'Rate and change', 'Algebra', 'Geometry', 'Data'];
@@ -45,15 +47,21 @@ export function HexMap({ state, selected, onSelect }: { state: AppState; selecte
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(id); } }}>
           <title>{label}</title>
           <polygon points={hexPoints} style={{ fill: look.fill, stroke: selected === id ? 'var(--ink)' : look.dash ? 'var(--brand)' : 'var(--surface)', strokeWidth: selected === id ? 3 : look.dash ? 1.5 : 3, strokeDasharray: look.dash && selected !== id ? '5 4' : undefined }} />
-          <text x={W / 2} y={H / 2 + 7} textAnchor="middle" style={{ fill: look.ink, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 20 }}>{look.mark}</text>
+          <HexLabel id={id} ink={st === 'fog' ? 'var(--ink-2)' : look.ink} />
+          {look.mark && (
+            <g aria-hidden="true">
+              <circle cx={W / 2} cy={11} r={8} style={{ fill: st === 'flagged' ? '#FFFFFF' : 'var(--brand)' }} />
+              <text x={W / 2} y={15} textAnchor="middle" style={{ fill: st === 'flagged' ? 'var(--flag)' : 'var(--brand-ink)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 12 }}>{look.mark}</text>
+            </g>
+          )}
         </g>
       );
     }
   }
-  const width = LEFT + 9 * STEP + 4 * GAP + W + 8;
+  const width = LEFT + 9 * STEP + 4 * GAP + W + 8; // 734
   const height = TOP + MAX_TIER * H + H / 2 + H + 6;
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="group" aria-label="Your terrain map of concepts" style={{ maxWidth: 680, display: 'block' }}>
+    <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="group" aria-label="Your terrain map of concepts" style={{ maxWidth: 820, display: 'block' }}>
       {STRANDS.map((s, i) => (
         <text key={s} x={LEFT + i * (2 * STEP + GAP) + (STEP + W) / 2} y={14} textAnchor="middle" style={{ fill: 'var(--ink-2)', fontSize: 12, fontWeight: 700 }}>{s}</text>
       ))}
@@ -65,6 +73,18 @@ export function HexMap({ state, selected, onSelect }: { state: AppState; selecte
       ))}
       {cells}
     </svg>
+  );
+}
+
+function HexLabel({ id, ink }: { id: string; ink: string }) {
+  const lines = (SHORT[id] ?? BY_ID[id].name).split('\n');
+  const longest = Math.max(...lines.map((l) => l.length));
+  const size = longest <= 8 ? 13 : longest <= 10 ? 12 : 11;
+  const y0 = H / 2 + 4 + (lines.length > 1 ? -size * 0.55 : 0) + 3;
+  return (
+    <text x={W / 2} y={y0} textAnchor="middle" aria-hidden="true" style={{ fill: ink, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: size, letterSpacing: '-0.01em', pointerEvents: 'none' }}>
+      {lines.map((l, i) => <tspan key={i} x={W / 2} dy={i ? size * 1.1 : 0}>{l}</tspan>)}
+    </text>
   );
 }
 

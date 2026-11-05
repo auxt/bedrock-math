@@ -70,8 +70,14 @@ export function leaksAnswer(text: string, ctx: TutorContext): boolean {
   // only an explicit "the answer is …" counts then.
   const inPrompt = squash(unify(ctx.item.prompt)).includes(squash(label));
   if (!inPrompt && squash(label).length >= 3 && squash(t).includes(squash(label))) return true;
+  // A numeric answer that is not in the question (e.g. 56 for "What is 7 × 8?") is a give-away wherever it appears.
+  const num = label.match(/^-?\d+(?:\.\d+)?/)?.[0];
+  if (num) {
+    const tok = new RegExp(`(^|[^\\d.])${esc(num)}(?!\\d|\\.\\d)`);
+    if (!tok.test(unify(ctx.item.prompt)) && tok.test(t)) return true;
+  }
   const pat = label.split(' ').map(esc).join('\\s*');
-  const lead = inPrompt ? "\\banswer(?: is)?:?|\\bit'?s|\\bright one is" : "=|\\bis|\\bequals|\\bget|\\banswer(?: is)?:?|\\bit'?s";
+  const lead = inPrompt ? "\\banswer(?: is)?:?|\\bit'?s|\\bright one is" : "=|\\bis|\\bequals|\\bget|\\bbe|\\bmakes?|\\bgives?|\\banswer(?: is)?:?|\\bit'?s";
   return new RegExp(`(?:${lead})\\s*${pat}(?!\\d|\\.\\d)`).test(t);
 }
 

@@ -6,11 +6,13 @@ import { BalanceScale, DerivativeZoom, DroneLaunch, FractionBars, NumberLineZoom
 import { MissionBikeBus } from '../components/MissionBikeBus';
 import { Mission } from '../components/missions';
 import { BackIcon } from '../components/Icons';
+import { LearnCard } from '../components/learn/LearnCard';
+import { LESSONS } from '../data/lessons';
 import { applyMasteryCheck, applyTracerResult, tracerQueue, type CheckAnswer, type CheckOutcome } from '../engine/mastery';
 import { getState, update } from '../engine/store';
 import type { AppState, Item } from '../engine/types';
 
-type Stage = 'explore' | 'worked' | 'faded' | 'solo1' | 'solo2' | 'mission' | 'check' | 'result' | 'tracer' | 'traced';
+type Stage = 'learn' | 'explore' | 'worked' | 'faded' | 'solo1' | 'solo2' | 'mission' | 'check' | 'result' | 'tracer' | 'traced';
 
 function logAttempt(conceptId: string, r: QResult) {
   update((d) => {
@@ -42,7 +44,8 @@ function LessonRun({ state, id, onRestart }: { state: AppState; id: string; onRe
     while (uniq.length < 7) uniq.push(fresh());
     return { worked: uniq[0], faded: uniq[1], solo1: uniq[2], solo2: uniq[3], check: uniq.slice(4, 7), real: makeRealItem(id, rng, interests) };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [stage, setStage] = useState<Stage>(concept.explore !== 'none' ? 'explore' : 'worked');
+  // Every lesson starts by explaining the idea; a learner can jump to any step from the tracker.
+  const [stage, setStage] = useState<Stage>(LESSONS[id] ? 'learn' : concept.explore !== 'none' ? 'explore' : 'worked');
   const [checkIdx, setCheckIdx] = useState(0);
   const [answers, setAnswers] = useState<CheckAnswer[]>([]);
   const [outcome, setOutcome] = useState<CheckOutcome | null>(null);
@@ -51,8 +54,17 @@ function LessonRun({ state, id, onRestart }: { state: AppState; id: string; onRe
   const [tracer, setTracer] = useState<{ queue: string[]; idx: number; probed: { id: string; correct: boolean }[]; item: Item | null; broken: string | null }>({ queue: [], idx: 0, probed: [], item: null, broken: null });
 
   const predict = () => update((d) => { d.points += 5; });
-  const phases = ['Explore', 'Practise', 'Mission', 'Check'];
-  const phaseOf: Record<Stage, number> = { explore: 0, worked: 1, faded: 1, solo1: 1, solo2: 1, mission: 2, check: 3, result: 3, tracer: 3, traced: 3 };
+  const phases = ['Learn', 'Explore', 'Practise', 'Mission', 'Check'];
+  const phaseOf: Record<Stage, number> = { learn: 0, explore: 1, worked: 2, faded: 2, solo1: 2, solo2: 2, mission: 3, check: 4, result: 4, tracer: 4, traced: 4 };
+  const hasExplore = concept.explore !== 'none';
+  function goTo(phase: number) {
+    window.scrollTo(0, 0);
+    if (phase === 0) setStage('learn');
+    else if (phase === 1) setStage(hasExplore ? 'explore' : 'worked');
+    else if (phase === 2) setStage('worked');
+    else if (phase === 3) { setRealDone(false); setStage('mission'); }
+    else { setCheckIdx(0); setAnswers([]); setOutcome(null); setStage('check'); }
+  }
 
   function saveReflection(text: string) {
     if (!text) return;
@@ -116,12 +128,18 @@ function LessonRun({ state, id, onRestart }: { state: AppState; id: string; onRe
         <div className="small muted grow">Tier {concept.tier} · <strong style={{ color: 'var(--ink)' }}>{concept.name}</strong></div>
         <ol className="tracker" aria-label="Lesson steps">
           {phases.map((p, i) => (
-            <li key={p} aria-current={phaseOf[stage] === i ? 'step' : undefined} className={phaseOf[stage] > i ? 'done' : ''}>
-              {i + 1} {p}{i === 0 && concept.explore === 'none' ? ' (skipped)' : ''}
+            <li key={p}>
+              <button type="button" aria-current={phaseOf[stage] === i ? 'step' : undefined} className={phaseOf[stage] > i ? 'done' : ''}
+                disabled={(i === 1 && !hasExplore) || (i === 0 && !LESSONS[id])} onClick={() => goTo(i)}
+                title={i === 1 && !hasExplore ? 'This concept has no Explore step' : `Go to ${p}`}>
+                {i + 1} {p}{i === 1 && !hasExplore ? ' (none)' : ''}
+              </button>
             </li>
           ))}
         </ol>
       </div>
+
+      {stage === 'learn' && <LearnCard id={id} band={band} onStart={() => goTo(1)} startLabel={hasExplore ? 'Next: explore it' : 'Next: see it worked'} />}
 
       {stage === 'explore' && explore()}
 

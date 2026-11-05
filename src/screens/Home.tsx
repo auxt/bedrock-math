@@ -94,7 +94,7 @@ export function Home({ state }: { state: AppState }) {
         </div>
       )}
 
-      <div className="two">
+      <div className="two home-two">
         <section className="card stack" aria-label="Terrain map">
           <div className="row" style={{ alignItems: 'baseline' }}><h2>Your terrain</h2><span className="small muted">Bedrock at the bottom. Tap a hex.</span></div>
           <div className="mapwrap"><HexMap state={state} selected={selected} onSelect={setSelected} /></div>
@@ -114,6 +114,7 @@ export function Home({ state }: { state: AppState }) {
                 {selStatus === 'fog'
                   ? <span className="small muted">Unlocks after: {sel.prereqs.map((p) => BY_ID[p].name).join(', ')}</span>
                   : <a className={`btn ${selStatus === 'flagged' ? 'flag' : 'primary'}`} href={`#learn-${sel.id}`}>{selStatus === 'solid' ? 'Practise again' : selStatus === 'flagged' ? 'Fix it' : 'Start'}</a>}
+                <a className="btn" href={`#explain-${sel.id}`}>Read the explanation</a>
               </div>
             </div>
           )}
@@ -126,7 +127,7 @@ export function Home({ state }: { state: AppState }) {
               <span className={KIND[s.kind].cls}>{KIND[s.kind].label} · Tier {BY_ID[s.id].tier}</span>
               <div style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.15rem', marginTop: 8 }}>{BY_ID[s.id].name}</div>
               <div className="small muted" style={{ marginTop: 4 }}>
-                {BY_ID[s.id].explore !== 'none' ? 'Explore · ' : ''}Practise · {BY_ID[s.id].mission ? `Mission: ${MISSION_NAME[BY_ID[s.id].mission!]}` : 'Real-world problem'} · Check
+                Learn · {BY_ID[s.id].explore !== 'none' ? 'Explore · ' : ''}Practise · {BY_ID[s.id].mission ? `Mission: ${MISSION_NAME[BY_ID[s.id].mission!]}` : 'Real-world problem'} · Check
               </div>
             </a>
           ))}

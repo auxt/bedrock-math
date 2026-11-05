@@ -4,7 +4,7 @@ import type { Concept } from '../engine/types';
 // Columns: Number 0-1, Rate and change 2-3, Algebra 4-5, Geometry 6-7, Data 8-9.
 export const CONCEPTS: Concept[] = [
   { id: 'pv', name: 'Place value and decimals', strand: 'number', tier: 0, col: 0, prereqs: [], explore: 'numberline',
-    why: 'Race times, prices on shelves and measurements all use decimal places.' },
+    why: 'Race times, heights, rainfall and measurements all use decimal places.' },
   { id: 'dec', name: 'Comparing decimals', strand: 'number', tier: 0, col: 1, prereqs: ['pv'], explore: 'numberline',
     why: 'Deciding who won a race by hundredths of a second, or which bottle holds more.' },
   { id: 'mult', name: 'Multiplication facts', strand: 'rate', tier: 0, col: 2, prereqs: [], explore: 'none',

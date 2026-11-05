@@ -1,0 +1,29 @@
+.learn-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 20px; align-items: center; }
+@media (max-width: 860px) { .learn-head { grid-template-columns: minmax(0, 1fr); } }
+.big-idea { font-size: 1.15rem; line-height: 1.55; margin-top: 10px; }
+.visual { margin: 0; display: flex; justify-content: center; padding: 8px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.visual svg { display: block; height: auto; }
+.learn-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+@media (max-width: 980px) { .learn-grid { grid-template-columns: minmax(0, 1fr); } }
+.learn-section p, .learn-watch p { line-height: 1.6; }
+.formula { font-family: var(--font-display); font-weight: 600; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+.learn-example { border: 2px solid var(--brand); }
+.words { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; }
+.words dt { font-weight: 700; }
+.words dd { margin: 0; color: var(--ink-2); }
+.learn-next { position: sticky; bottom: 12px; background: var(--bg); padding: 10px 0; }
+@media (max-width: 759px) { .learn-next { bottom: 80px; } .formula { white-space: normal; } }
+
+/* lesson step tracker: every step is a button */
+.tracker button { border: 0; background: var(--surface-2); color: var(--ink-2); font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.tracker button:hover:not(:disabled) { background: var(--brand-soft); color: var(--brand-text); }
+.tracker button[aria-current="step"] { background: var(--ink); color: var(--bg); font-weight: 700; }
+.tracker button.done { background: var(--brand-soft); color: var(--brand-text); }
+.tracker button:disabled { opacity: 0.5; cursor: default; }
+.tracker li { padding: 0; background: none; }
+
+/* topics library */
+.topic-tier { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.topic { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: var(--ink); }
+.topic:hover { border-color: var(--brand); }
+.topic .name { font-family: var(--font-display); font-weight: 700; }
