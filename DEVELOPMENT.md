@@ -15,6 +15,8 @@ A foundations-first maths web app for learners from age 10 up. This prototype co
 - **AI hint tutor** (off by default, set up by a grown-up in Me, optional PIN): Claude through claude.ai (no key, when opened on claude.ai), the Claude API with your own key, or Ollama on your own computer. It sees the question and what is typed, never the learner's name. While the learner is still working, every reply is checked before it is shown: give-aways are rejected and "a × b = c" sums are recomputed; one retry with the checker's note, then the app's own hint. Questions asked appear in the parent view and report.
 - **Moving between devices**: profile file (.json, everything), compressed progress code (copy or QR code, about 400 characters), "copy profile text", share sheet where supported; import by file, drag and drop, paste or QR photo, with a preview, merge (newest result per concept wins) or replace, and undo. Optional sync through the claude.ai account (private per person). Reports: printable report / PDF, web page, progress CSV, activity CSV, Markdown summary.
 - **Offline app**: `dist/bedrock-math-offline.html` (or "Download the offline app" in Me) is the whole app in one file, for Ollama and API-key use.
+- **Topic tabs**: every concept has Overview (the Learn page), Lectures (4 per topic, with step-by-step worked examples, diagrams and check questions), Real life (4 detailed scenarios from different fields) and Python (3 runnable examples). Routes: `#explain-<id>`, `#explain-<id>/lectures/<n>`, `#explain-<id>/real-life`, `#explain-<id>/python`.
+- **Python course** (`#python`, `#python/<lesson-id>`): 18 units and 60 lessons from Hello World to modelling in physics, engineering and economics; 130 exercises checked by comparing printed output. Progress is `pythonDone` in the state (lesson ids, and `<lesson-id>/<n>` for exercises), included in profile files and merges.
 - **Root-cause tracer**: a failed check probes prerequisites, deepest first, until it finds the broken one.
 - **Weekly checkup**: spaced, interleaved review; intervals grow with confident correct answers.
 - **Parent view** and a **Me** page (age band, weekly goal, progress code to move devices, reset).
@@ -50,6 +52,12 @@ npm run artifact   # also writes dist/bedrock-math.html (page to publish) and di
 | `src/components/missions/` | Mission framework and the eight newer missions |
 | `src/components/` | Question (confidence tap, interpretive feedback, hint ladder), HexMap, interactives, Mission |
 | `src/screens/` | Onboarding, Home, Placement, Lesson, Review, Parent, Me |
+| `src/data/deep/` | Per concept: lecture series, real-life scenarios and Python examples (`TopicDeep`, one batch file per few concepts) |
+| `src/data/course/` | The Python course, from Hello World to modelling (units in four parts) |
+| `src/py/` | `bedrock.py` (the chart helper Python code imports) and `prelude.py` (makes `input()` read the Input box and echo) |
+| `src/engine/python.ts` | Python runtime: Pyodide in a module worker, runs, Stop and time limit, charts, `window.__bedrockPy` test hook |
+| `src/components/python/` | Python window (editor, Run/Stop/Reset, Input box, output, errors, expected-output check) and charts |
+| `src/components/deep/` | Topic tabs: Lectures, Real life, Python |
 
 ## Adding a concept
 
@@ -65,6 +73,22 @@ npm run artifact   # also writes dist/bedrock-math.html (page to publish) and di
 - In this repository: `npm run site` builds the same app into `docs/`, which GitHub Pages serves from `main`.
 
 On iPad or iPhone: open it in Safari → Share → Add to Home Screen. New versions download in the background and the app offers a Reload button; it never reloads by itself. The home-screen app keeps its own progress, separate from Safari: bring progress in with a profile file, code or QR code. The icon sources are in `pwa/icons/`.
+
+## Python in the app
+
+Python runs in the browser with [Pyodide](https://pyodide.org) 314.0.7 (CPython 3.14 in WebAssembly) and numpy, in a module worker that starts on the first Run.
+
+- `node scripts/fetch-pyodide.mjs` puts the runtime in `vendor/pyodide/` (gitignored), checking every file against a pinned SHA-256. `npm run site` / `npm run pwa` do this automatically and copy it to `<output>/pyodide/` (about 16 MB). `PYODIDE_FROM=<folder>` reuses files you already downloaded.
+- The service worker caches `pyodide/` the first time Python runs (not on first visit), in its own cache that survives app updates, so Python then works offline.
+- Where Python comes from: `pyodide/` next to the app if it is there (the web app and the dev server), otherwise the Pyodide CDN, otherwise the window explains Python can't start here. Pages opened from a file can't run it (browsers block the worker).
+- Programs may use the standard library, numpy and `bedrock` (`plot`, `scatter`, `bar`, `show`). A run stops after 15 seconds; Stop restarts the worker. Output is compared with expected output after trimming trailing spaces and blank lines.
+
+## Writing lectures, scenarios and Python
+
+- Formats: `src/data/deep/types.ts` (lectures, scenarios, Python examples per topic) and `src/data/course/types.ts` (course units, lessons, exercises). Text uses `**bold**` and backticks; maths is written in Unicode, never LaTeX.
+- House rules: UK spelling; nothing commercial anywhere (no money, prices, shopping, wages, budgets and so on: economics uses production, hours, resources and population); families first.
+- `npm run check:content` checks structure, length, spelling and banned words, then runs every snippet with python3 (standard library, numpy and `src/py/bedrock.py`, after `src/py/prelude.py`) and compares what it prints with the stored output. `npm run check:content -- deep 3` or `-- course B` checks one file. Store outputs by running the code, never by hand.
+- Code must also print the same in the browser: avoid printing values that can differ in the last digit between platforms (round them), turn `-0.0` into `0.0`, and test a matrix's determinant before `np.linalg.solve` (in-browser numpy returns `nan` for a singular matrix instead of raising an error).
 
 ## Ollama
 

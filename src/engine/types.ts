@@ -64,6 +64,7 @@ export interface AppState {
   reflections: Reflection[];
   log: { t: number; c: string; ok: boolean }[];
   tutorLog?: TutorLogEntry[]; // questions asked to the AI tutor (shown in the parent view)
+  pythonDone?: string[]; // Python course: finished lessons ('hello-world') and exercises ('hello-world/1')
   savedAt?: number; // epoch ms of the last change on any device
 }
 

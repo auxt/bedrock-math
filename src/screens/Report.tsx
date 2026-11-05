@@ -3,7 +3,7 @@ import { BY_ID, CONCEPTS, MISCONCEPTIONS, STRAND_LABEL } from '../data/concepts'
 import { HexMap, Legend } from '../components/HexMap';
 import { BackIcon } from '../components/Icons';
 import { statusOf } from '../engine/graph';
-import { fileName, saveFile, summaryOf } from '../engine/transfer';
+import { fileName, pyLessons, saveFile, summaryOf } from '../engine/transfer';
 import type { AppState } from '../engine/types';
 
 export function Report({ state }: { state: AppState }) {
@@ -46,7 +46,7 @@ export function Report({ state }: { state: AppState }) {
           <p className="small muted">{date}</p>
         </div>
         <div className="row" style={{ alignItems: 'stretch' }}>
-          {[[sum.solid, 'solid'], [sum.cracked + sum.flagged, 'to firm up'], [sum.ready, 'ready to learn'], [Math.round(state.week.minutes), `of ${state.week.goal} min this week`], [state.points, 'Brain points']].map(([n, l]) => (
+          {[[sum.solid, 'solid'], [sum.cracked + sum.flagged, 'to firm up'], [sum.ready, 'ready to learn'], [Math.round(state.week.minutes), `of ${state.week.goal} min this week`], [state.points, 'Brain points'], ...(pyLessons(state) ? [[pyLessons(state), 'Python lessons done']] : [])].map(([n, l]) => (
             <div key={String(l)} className="card grow" style={{ flexBasis: 140 }}><div className="num" style={{ fontSize: '1.5rem', fontWeight: 700 }}>{n}</div><div className="small muted">{l}</div></div>
           ))}
         </div>

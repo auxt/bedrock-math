@@ -3,6 +3,7 @@
 // https://<user>.github.io/<repo>/ as well as at a domain root.
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { ensurePyodide, PYODIDE_FILES, PYODIDE_VERSION } from './fetch-pyodide.mjs';
 
 const root = new URL('..', import.meta.url);
 const at = (p) => new URL(p, root);
@@ -40,6 +41,12 @@ for (const [pkg, weights] of FONTS) {
   }
   copyFileSync(at(`${dir}LICENSE`), at(`${OUT}fonts/LICENSE-${pkg}.txt`));
 }
+
+// ---------- Python: Pyodide + numpy, copied next to the app (cached by the service worker the first time Python runs) ----------
+const pyDir = await ensurePyodide({ from: process.env.PYODIDE_FROM });
+mkdirSync(at(OUT + 'pyodide'), { recursive: true });
+let pyBytes = 0;
+for (const f of [...Object.keys(PYODIDE_FILES), 'LICENSES.txt']) { copyFileSync(pyDir + f, at(`${OUT}pyodide/${f}`)); pyBytes += readFileSync(pyDir + f).length; }
 
 // ---------- icons ----------
 const ICONS = ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
@@ -131,6 +138,8 @@ const assets = ['./', 'index.html', 'manifest.webmanifest', ...ICONS.map((f) => 
 const sw = `// Bedrock Math offline support. Version ${version}.
 const VERSION = '${version}';
 const CACHE = 'bedrock-' + VERSION;
+// Python (about 16 MB) has its own cache, kept across app updates and filled the first time Python runs.
+const PY_CACHE = 'pyodide-${PYODIDE_VERSION}';
 const ASSETS = ${JSON.stringify(assets, null, 2)};
 
 self.addEventListener('install', (event) => {
@@ -139,7 +148,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key.startsWith('bedrock-') && key !== CACHE) await caches.delete(key);
+    for (const key of await caches.keys()) if ((key.startsWith('bedrock-') && key !== CACHE) || (key.startsWith('pyodide-') && key !== PY_CACHE)) await caches.delete(key);
     await self.clients.claim();
   })());
 });
@@ -157,6 +166,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(caches.match('index.html').then((hit) => hit || fetch(req)));
     return;
   }
+  if (url.pathname.includes('/pyodide/')) {
+    event.respondWith(caches.open(PY_CACHE).then((cache) => cache.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok && res.status === 200) cache.put(req, res.clone()).catch(() => {});
+      return res;
+    }))));
+    return;
+  }
   event.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
 });
 `;
@@ -166,4 +182,4 @@ if (OUT === 'docs/') writeFileSync(at(`${OUT}README.md`), '# Built app\n\nThis f
 else if (existsSync(at('pwa/README.md'))) copyFileSync(at('pwa/README.md'), at(`${OUT}README.md`));
 
 const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(0)} KB`;
-console.log(`${OUT} written · version ${version} · index.html ${kb(page)} · ${fontFiles.length} font files · ${ICONS.length} icons`);
+console.log(`${OUT} written · version ${version} · index.html ${kb(page)} · ${fontFiles.length} font files · ${ICONS.length} icons · pyodide/ ${(pyBytes / 1048576).toFixed(1)} MB`);

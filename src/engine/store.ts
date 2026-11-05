@@ -25,7 +25,8 @@ export function emptyState(): AppState {
     solidThisWeek: [],
     reflections: [],
     log: [],
-    tutorLog: []
+    tutorLog: [],
+    pythonDone: []
   };
 }
 
@@ -35,6 +36,7 @@ const TRACKS: TrackChoice[] = ['physics', 'economics', 'engineering', 'all'];
 const num = (x: unknown, d = 0) => (typeof x === 'number' && Number.isFinite(x) ? x : d);
 const str = (x: unknown, d = '') => (typeof x === 'string' ? x : d);
 const arr = <T,>(x: unknown): T[] => (Array.isArray(x) ? (x as T[]) : []);
+const PY_ID = /^[a-z0-9]+(-[a-z0-9]+)*(\/\d{1,2})?$/;
 
 /**
  * Turn anything that claims to be a saved state (this device, a file, a code, another version of the app)
@@ -83,6 +85,7 @@ export function normalize(raw: unknown): AppState | null {
     .filter((x) => x && BY_ID[str(x.c)])
     .map((x) => ({ t: num(x.t), c: str(x.c), q: str(x.q).slice(0, 200), provider: str(x.provider) }))
     .slice(-100);
+  out.pythonDone = [...new Set(arr<string>(s.pythonDone).filter((x) => typeof x === 'string' && PY_ID.test(x)))].slice(0, 600);
   if (typeof s.savedAt === 'number') out.savedAt = s.savedAt;
   return rollWeek(out);
 }
@@ -168,6 +171,7 @@ export function mergeStates(a: AppState, b: AppState): AppState {
   out.log = key([...a.log, ...b.log], (x) => `${x.t}|${x.c}|${x.ok}`).sort((x, y) => x.t - y.t).slice(-300);
   out.reflections = key([...a.reflections, ...b.reflections], (x) => `${x.t}|${x.conceptId}`).sort((x, y) => x.t - y.t).slice(-60);
   out.tutorLog = key([...(a.tutorLog ?? []), ...(b.tutorLog ?? [])], (x) => `${x.t}|${x.q}`).sort((x, y) => x.t - y.t).slice(-100);
+  out.pythonDone = [...new Set([...(a.pythonDone ?? []), ...(b.pythonDone ?? [])])].slice(0, 600);
   out.points = Math.max(a.points, b.points);
   if (a.week.key === b.week.key) {
     out.week = { key: a.week.key, minutes: Math.max(a.week.minutes, b.week.minutes), goal: newer ? b.week.goal : a.week.goal };

@@ -1,6 +1,8 @@
-// Bedrock Math offline support. Version e03f56968d.
-const VERSION = 'e03f56968d';
+// Bedrock Math offline support. Version 2341e2fe1f.
+const VERSION = '2341e2fe1f';
 const CACHE = 'bedrock-' + VERSION;
+// Python (about 16 MB) has its own cache, kept across app updates and filled the first time Python runs.
+const PY_CACHE = 'pyodide-314.0.7';
 const ASSETS = [
   "./",
   "index.html",
@@ -29,7 +31,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key.startsWith('bedrock-') && key !== CACHE) await caches.delete(key);
+    for (const key of await caches.keys()) if ((key.startsWith('bedrock-') && key !== CACHE) || (key.startsWith('pyodide-') && key !== PY_CACHE)) await caches.delete(key);
     await self.clients.claim();
   })());
 });
@@ -45,6 +47,13 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     event.respondWith(caches.match('index.html').then((hit) => hit || fetch(req)));
+    return;
+  }
+  if (url.pathname.includes('/pyodide/')) {
+    event.respondWith(caches.open(PY_CACHE).then((cache) => cache.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok && res.status === 200) cache.put(req, res.clone()).catch(() => {});
+      return res;
+    }))));
     return;
   }
   event.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));

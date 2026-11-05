@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { BY_ID } from './data/concepts';
-import { LearnIcon, MapIcon, MeIcon, ParentIcon, ReviewIcon } from './components/Icons';
-import { Explain, Topics } from './screens/Topics';
+import { CodeIcon, LearnIcon, MapIcon, MeIcon, ParentIcon, ReviewIcon } from './components/Icons';
+import { Explain, Topics, type ExplainTab } from './screens/Topics';
+import { PythonHome, PythonLesson } from './screens/PythonCourse';
 import { update, useAppState } from './engine/store';
 import { Home } from './screens/Home';
 import { Lesson } from './screens/Lesson';
@@ -46,7 +47,10 @@ export function App() {
   // Without a profile only onboarding and "bring progress here" (Me) are reachable.
   if (!state.profile && !route.startsWith('me')) route = 'start';
   const learnId = route.startsWith('learn-') ? route.slice(6) : null;
-  const active = route.startsWith('placement') || route === 'review' || !!learnId;
+  // #explain-<id>, #explain-<id>/lectures, #explain-<id>/lectures/2, #explain-<id>/real-life, #explain-<id>/python
+  const [explainId, tabRaw, explainSub] = route.startsWith('explain-') ? route.slice(8).split('/') : [''];
+  const explainTab: ExplainTab = (['lectures', 'real-life', 'python'] as const).find((t) => t === tabRaw) ?? 'overview';
+  const active = route.startsWith('placement') || route === 'review' || !!learnId || route.startsWith('python') || route.startsWith('explain-');
   useMinutes(active);
 
   useEffect(() => {
@@ -69,13 +73,16 @@ export function App() {
   else if (route === 'me' || route.startsWith('me-')) screen = <Me state={state} section={route.slice(3) || undefined} />;
   else if (route === 'report') screen = <Report state={state} />;
   else if (route === 'topics') screen = <Topics state={state} />;
-  else if (route.startsWith('explain-') && BY_ID[route.slice(8)]) screen = <Explain key={route} state={state} id={route.slice(8)} />;
+  else if (route.startsWith('explain-') && BY_ID[explainId]) screen = <Explain key={explainId + '/' + explainTab} state={state} id={explainId} tab={explainTab} sub={explainSub} />;
+  else if (route === 'python') screen = <PythonHome state={state} />;
+  else if (route.startsWith('python/')) screen = <PythonLesson key={route} state={state} lessonId={route.slice(7)} />;
   else if (learnId && BY_ID[learnId]) screen = <Lesson key={learnId} state={state} id={learnId} />;
   else screen = <Home state={state} />;
 
   const nav = [
     { href: '#home', label: 'Map', icon: <MapIcon />, on: route === 'home' || !!learnId || route.startsWith('placement') },
     { href: '#topics', label: 'Learn', icon: <LearnIcon />, on: route === 'topics' || route.startsWith('explain-') },
+    { href: '#python', label: 'Python', icon: <CodeIcon />, on: route === 'python' || route.startsWith('python/') },
     { href: '#review', label: 'Checkup', icon: <ReviewIcon />, on: route === 'review' },
     { href: '#parent', label: 'Parents', icon: <ParentIcon />, on: route === 'parent' },
     { href: '#me', label: 'Me', icon: <MeIcon />, on: route.startsWith('me') || route === 'report' }

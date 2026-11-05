@@ -13,9 +13,9 @@ export function Rich({ text }: { text: string }) {
   return <>{parts.map((p, i) => p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p.startsWith('`') ? <span key={i} className="formula">{p.slice(1, -1)}</span> : <Fragment key={i}>{p}</Fragment>)}</>;
 }
 
-const plain = (s: string) => s.replace(/\*\*|`/g, '').replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/²/g, ' squared').replace(/³/g, ' cubed').replace(/√/g, ' root ');
+export const plain = (s: string) => s.replace(/\*\*|`/g, '').replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/²/g, ' squared').replace(/³/g, ' cubed').replace(/√/g, ' root ');
 
-function useSpeech() {
+export function useSpeech() {
   const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
   const [speaking, setSpeaking] = useState(false);
   useEffect(() => () => { if (supported) window.speechSynthesis.cancel(); }, [supported]);

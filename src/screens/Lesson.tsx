@@ -7,6 +7,7 @@ import { MissionBikeBus } from '../components/MissionBikeBus';
 import { Mission } from '../components/missions';
 import { BackIcon } from '../components/Icons';
 import { LearnCard } from '../components/learn/LearnCard';
+import { DeepLinks } from './Topics';
 import { LESSONS } from '../data/lessons';
 import { applyMasteryCheck, applyTracerResult, tracerQueue, type CheckAnswer, type CheckOutcome } from '../engine/mastery';
 import { getState, update } from '../engine/store';
@@ -140,6 +141,7 @@ function LessonRun({ state, id, onRestart }: { state: AppState; id: string; onRe
       </div>
 
       {stage === 'learn' && <LearnCard id={id} band={band} onStart={() => goTo(1)} startLabel={hasExplore ? 'Next: explore it' : 'Next: see it worked'} />}
+      {stage === 'learn' && <DeepLinks id={id} />}
 
       {stage === 'explore' && explore()}
 

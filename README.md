@@ -15,6 +15,10 @@ Most maths trouble comes from a crack lower down: a shaky idea about decimals or
 
 - **A placement check that builds your map.** About 15 minutes, no timer. After each answer you tap how sure you are: a confident wrong answer usually points to a specific misconception, and that gets flagged so it can be fixed.
 - **An explanation for every concept.** Before any questions, each topic gets a plain-words page: the big idea, a diagram, a worked example you step through, common mistakes, key words and where it's used. Pages can be read aloud, and you can ask the optional AI tutor about the idea. All 44 are in the **Learn** tab, like a textbook.
+- **A lecture series for every topic.** Four lectures per topic that build from the first intuition to the full idea, with worked examples you reveal step by step, diagrams and check-yourself questions: 176 lectures in all.
+- **Real-life examples, worked in detail.** Four situations per topic, each from a different field (sport, nature, cooking, music, science, physics, engineering, economics and more), worked through with real numbers, then what it shows and what goes wrong with the classic mistake.
+- **A Python window on every topic.** Three runnable examples per topic show how to put the idea into Python, with charts. Real Python runs inside the app, offline.
+- **A whole Python course.** From `print("Hello World!")` to mathematical modelling in physics, engineering and economics: 18 units, 60 lessons and 130 exercises that check your program's output.
 - **A terrain map of 44 concepts.** Bedrock (place value, the equals sign) at the bottom; GCSE, A-level, university year 1 and degree-track topics above. Every hex is labelled with its topic and shows whether it is *solid*, *cracked* (right but unsure), *flagged* (a misconception) or *ready to learn*. Tap one to read its explanation or start its lesson.
 - **Lessons you do, not just watch.** Read the explanation, explore an interactive, follow a worked example, finish a half-done one, solve two on your own with a hint ladder, use it in a real situation, then a short mastery check. Jump to any step from the step bar.
 - **A root-cause tracer.** If a check fails, it probes the ideas underneath, deepest first, until it finds the one that's actually broken.
@@ -34,6 +38,34 @@ Most maths trouble comes from a crack lower down: a shaky idea about decimals or
 ![A Learn page: the big idea of quadratics with a graph of the parabola, then step-by-step sections](media/screenshots/learn.png)
 
 ![A mission: throw a ball to knock it off a branch, with sliders and a live graph](media/screenshots/mission.png)
+
+## Go deeper: lectures, real life and Python
+
+Every topic page has four tabs: **Overview** (the explanation page), **Lectures**, **Real life** and **Python**. The Learn step of each lesson links straight to them.
+
+![Lecture 3 of the complex numbers series: multiplying by i is a quarter-turn, shown on an Argand diagram](media/screenshots/lectures.png)
+
+- **Lectures** go from intuition to the full method, link back to the ideas underneath and forward to what comes next, and tackle the common misconceptions head on. Worked examples reveal one step at a time; check questions hide their answers until you have had a go.
+- **Real life** puts each idea to work: a photo finish in hundredths of a second, carbon dating, a radio tuning circuit, sharing irrigation water between two fields, the rainwater tank that uses the least steel.
+- **Python** shows how to turn the idea into code, line by line, with a chart where a picture helps and things to try changing.
+
+![Real-life examples for constrained optimisation: the rainwater tank that uses the least sheet, worked step by step](media/screenshots/real-life.png)
+
+There is no money anywhere in the app: economics is done through production, labour and machine hours, land, water, energy and population.
+
+## Learn Python
+
+The **Python** tab is a course from the very first line of code to the models scientists and engineers build. Every example is a live Python window: read it, run it, change it, run it again. Exercises check what your program prints and say which line differs.
+
+![A Python window in the course: a football kick with and without air resistance, with the printed ranges and a chart of both paths](media/screenshots/python.png)
+
+| Level | Units |
+| --- | --- |
+| Basics | 1 Getting started (Hello World, Python as a calculator, reading errors) · 2 Variables and types · 3 Making decisions · 4 Loops · 5 Functions · 6 Lists and dictionaries |
+| Intermediate | 7 Python's maths library · 8 NumPy · 9 Charts with bedrock · 10 Simulation step by step (Euler's method) · 11 Randomness and Monte Carlo · 12 Data and statistics (least squares, R²) |
+| Modelling | 13 Solving equations and integrating · 14 Linear algebra · 15 Physics models (air resistance, damped springs, pendulums, orbits) · 16 Engineering models (RC circuits, cooling, heater control, trusses, sensor smoothing) · 17 Economics models (production, sharing a fixed resource, growth with machines, input–output, fish stocks) · 18 Capstone projects |
+
+Python is the real thing (CPython 3.14 with NumPy, through [Pyodide](https://pyodide.org)), running on the device. The runtime ships with the app, so after the first run it works without internet. A run that goes on too long can be stopped, and charts are drawn with a small helper (`from bedrock import plot, show`).
 
 ## The map
 
@@ -78,7 +110,7 @@ Progress lives on the device. To move it:
 
 **Android, Windows, Mac, Chromebook:** open the link in Chrome or Edge and choose **Install app**.
 
-New versions download in the background; the app offers a **Reload** button and never reloads in the middle of a lesson.
+New versions download in the background; the app offers a **Reload** button and never reloads in the middle of a lesson. Python downloads the first time you press Run (about 16 MB) and then works offline too.
 
 ![Bedrock on an iPad in dark mode: the cooling cocoa mission](media/screenshots/ipad-dark.png)
 
@@ -92,6 +124,7 @@ The design follows well-studied ideas rather than streaks and leaderboards: mast
 - Progress is stored in the browser on your device. It only leaves when you export it.
 - AI tutor keys and settings stay on the device and are never put in profile files or codes.
 - Fonts are bundled, so the app makes no requests to third-party font services.
+- Python runs on the device, from files served with the app. Programs can't reach files or the internet.
 
 ## Run it yourself
 
@@ -100,7 +133,8 @@ Requires Node.js 18 or later.
 ```bash
 npm install
 npm run dev        # development server
-npm run site       # rebuilds the offline web app into docs/
+npm run site       # rebuilds the offline web app into docs/ (fetches the Python runtime the first time)
+npm run check:content   # checks every lecture, scenario and Python snippet (needs python3 with numpy)
 ```
 
 GitHub Pages serves the `docs/` folder from `main` (Settings → Pages → Deploy from a branch → `main` / `docs`). After changing the source, run `npm run site` and commit `docs/` to update the live app. `npm run pwa` builds the same app into `dist-pwa/` for hosting anywhere else.
@@ -112,20 +146,25 @@ Developer notes (code map, how to add a concept, the tutor, Ollama setup): [DEVE
 | Path | What it holds |
 | --- | --- |
 | `src/data/` | The knowledge graph, misconception library, question generators and the explanation pages (`src/data/lessons/`) |
-| `src/engine/` | Placement, mastery and review, state and merging, transfer formats, the AI tutor, sync |
-| `src/components/` | Questions, the map, interactives, missions, tutor panel, transfer panel |
-| `src/screens/` | Onboarding, map, placement, lesson, checkup, parent view, Me, report |
-| `docs/` | The built web app that GitHub Pages serves (generated by `npm run site`) |
+| `src/data/deep/` | Lecture series, real-life examples and Python examples for every topic |
+| `src/data/course/` | The Python course, from Hello World to modelling |
+| `src/py/` | The `bedrock` chart helper and the start-up code for Python windows |
+| `src/engine/` | Placement, mastery and review, state and merging, transfer formats, the AI tutor, sync, the Python runtime |
+| `src/components/` | Questions, the map, interactives, missions, tutor panel, transfer panel, Python window and charts, topic tabs |
+| `src/screens/` | Onboarding, map, placement, lesson, topics, Python course, checkup, parent view, Me, report |
+| `docs/` | The built web app that GitHub Pages serves, with the Python runtime in `docs/pyodide/` (generated by `npm run site`) |
 | `pwa/` | App icons and the README for standalone hosting |
 | `media/` | Screenshots for this README |
-| `scripts/` | Build scripts for the offline web app and single-file versions |
+| `scripts/` | Build scripts for the offline web app and single-file versions, fetching the Python runtime, and the content checker |
 
 ## Status
 
-A working prototype, made for families first. Next on the list: deeper degree tracks (Laplace and Fourier transforms, vector calculus, statistics), a teacher view, and checking the placement check against an external benchmark.
+A working prototype, made for families first. Next on the list: a teacher view, deeper degree tracks (Laplace and Fourier transforms, vector calculus, statistics), and checking the placement check against an external benchmark.
 
 ## Licence
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md): free to use, change and share for personal, educational and other non-commercial purposes, including by schools and charities. Commercial use is not permitted.
 
 Fonts: Space Grotesk and Atkinson Hyperlegible, under the SIL Open Font License (included with the built app).
+
+Python runtime: Pyodide (Mozilla Public License 2.0), CPython (Python Software Foundation License) and NumPy (BSD 3-Clause), unmodified official builds, with their notices in `docs/pyodide/LICENSES.txt`.

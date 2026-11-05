@@ -30,9 +30,10 @@ function PlaceValue({ n }: { n: string }) {
   const W = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'];
   const F = ['tenths', 'hundredths', 'thousandths', 'ten-thousandths'];
   const cols = [...whole.split('').map((d, i) => ({ d, name: W[whole.length - 1 - i] ?? '' })), ...(frac ? [{ d: '.', name: '' }] : []), ...frac.split('').filter(Boolean).map((d, i) => ({ d, name: F[i] ?? '' }))];
-  const cw = 58, width = cols.length * cw;
+  const cw = 58, width = Math.max(cols.length * cw, 290), x0 = (width - cols.length * cw) / 2; // wide enough for the caption
   return (
-    <svg viewBox={`0 0 ${width} 120`} width="100%" style={{ maxWidth: Math.max(260, width) }}>
+    <svg viewBox={`0 0 ${width} 120`} width="100%" style={{ maxWidth: width }}>
+      <g transform={`translate(${x0} 0)`}>
       {cols.map((c, i) => c.d === '.'
         ? <text key={i} x={i * cw + cw / 2} y={74} textAnchor="middle" style={{ ...txt(40, INK, 700), ...mathFont }}>.</text>
         : (
@@ -42,6 +43,7 @@ function PlaceValue({ n }: { n: string }) {
             <text x={i * cw + cw / 2} y={26} textAnchor="middle" style={txt(c.name.length > 10 ? 8.5 : 10)}>{c.name}</text>
           </g>
         ))}
+      </g>
       <text x={width / 2} y={114} textAnchor="middle" style={txt(11)}>each place is worth 10 times the place to its right</text>
     </svg>
   );

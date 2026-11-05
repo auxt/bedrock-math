@@ -1,0 +1,55 @@
+/* Python windows: editor, output, charts. Colours come from theme tokens so light and dark both work. */
+:root {
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --py-c1: #1F5FD6; --py-c2: #D97A00; --py-c3: #C2410C; --py-c4: #0F8A7E; --py-c5: #7048E8; --py-c6: #66708A;
+  --code-bg: #0F1B33; --code-ink: #E8ECF5; --code-gutter: #7C869C;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --py-c1: #6A97FF; --py-c2: #F2A33A; --py-c3: #F0703A; --py-c4: #3CC4B4; --py-c5: #A88BFF; --py-c6: #96A0B8; --code-bg: #0A0F1C; }
+}
+:root[data-theme="dark"] { --py-c1: #6A97FF; --py-c2: #F2A33A; --py-c3: #F0703A; --py-c4: #3CC4B4; --py-c5: #A88BFF; --py-c6: #96A0B8; --code-bg: #0A0F1C; }
+
+.pywin { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 12px; min-width: 0; }
+.pywin.exercise { border: 2px solid var(--brand); }
+.py-bar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.py-tag { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--code-bg); color: var(--code-ink); }
+.py-title { font-family: var(--font-display); font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.py-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); border-radius: var(--radius-sm); background: var(--code-bg); overflow: hidden; }
+.py-gutter { font: 14px/1.6 var(--font-mono); color: var(--code-gutter); text-align: right; padding: 10px 8px 10px 10px; user-select: none; overflow: hidden; border-right: 1px solid rgba(255, 255, 255, 0.08); }
+.py-gutter .bad { color: #FFB08A; font-weight: 700; }
+textarea.py-code { font: 14px/1.6 var(--font-mono); tab-size: 4; -moz-tab-size: 4; white-space: pre; overflow: auto; border: 0; border-radius: 0; background: transparent; color: var(--code-ink); padding: 10px 12px; margin: 0; resize: vertical; min-height: 0; width: 100%; caret-color: #F2A33A; }
+textarea.py-code:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.py-input-label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+textarea.py-input { font: 14px/1.5 var(--font-mono); white-space: pre; min-height: 0; }
+.py-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.py-tools .btn { min-height: 44px; padding: 8px 16px; }
+.py-status { margin-left: auto; }
+.py-note { margin-top: -4px; }
+.py-result { display: flex; flex-direction: column; gap: 10px; }
+.py-out, .py-stderr, .py-want-box pre, .py-error pre { font: 13.5px/1.55 var(--font-mono); margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); white-space: pre; overflow-x: auto; max-height: 420px; overflow-y: auto; }
+.py-stderr { background: var(--amber-soft); color: var(--amber-text); }
+.py-want-box { display: flex; flex-direction: column; gap: 6px; }
+.py-error { border: 2px solid var(--flag); background: var(--flag-soft); border-radius: var(--radius-sm); padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; color: var(--ink); }
+.py-error.quiet { border-color: var(--line); background: var(--surface-2); }
+.py-error pre { background: var(--surface); }
+.py-error summary { cursor: pointer; }
+.py-verdict { margin: 0; }
+code.py-inline, .py-text code { font-family: var(--font-mono); font-size: 0.92em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+
+.pychart { margin: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); }
+.pychart svg { display: block; height: auto; }
+.pychart-title { font-family: var(--font-display); font-weight: 700; text-align: center; }
+.pychart-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 0.85rem; color: var(--ink-2); }
+.pychart-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.pychart-legend .key { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.pychart-legend .key.scatter { width: 9px; height: 9px; border-radius: 50%; }
+.pychart-legend .key.bar { width: 11px; height: 11px; border-radius: 3px; }
+.py-match { color: var(--brand-text); font-weight: 700; margin-top: -2px; }
+@media (max-width: 560px) {
+  .py-gutter, textarea.py-code { font-size: 13px; }
+  .py-gutter { padding-left: 6px; padding-right: 6px; }
+  .py-status { margin-left: 0; width: 100%; }
+  .card .pywin:not(.exercise) { padding: 0; border: 0; }
+  .card .pywin.exercise { padding: 8px; }
+  .pychart { padding: 6px; }
+}

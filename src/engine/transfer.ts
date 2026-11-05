@@ -79,7 +79,8 @@ function compact(s: AppState) {
     w: [s.week.key, Math.round(s.week.minutes * 4) / 4, s.week.goal],
     pt: s.points,
     sw: s.solidThisWeek,
-    sa: mins(s.savedAt)
+    sa: mins(s.savedAt),
+    ...(s.pythonDone?.length ? { py: s.pythonDone } : {})
   };
 }
 
@@ -99,7 +100,8 @@ function expand(x: ReturnType<typeof compact>): unknown {
     solidThisWeek: x.sw,
     reflections: [],
     log: [],
-    savedAt: x.sa ? x.sa * MIN : undefined
+    savedAt: x.sa ? x.sa * MIN : undefined,
+    pythonDone: (x as { py?: string[] }).py ?? []
   };
 }
 
@@ -176,6 +178,9 @@ export function activityCsv(s: AppState): string {
   return rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
+/** Python course lessons finished (exercise entries look like 'lesson-id/1' and are not counted). */
+export const pyLessons = (s: AppState) => (s.pythonDone ?? []).filter((x) => !x.includes('/')).length;
+
 export function reportMarkdown(s: AppState): string {
   const name = s.profile?.name || 'Learner';
   const by = (st: string) => CONCEPTS.filter((c) => s.concepts[c.id] && statusOf(s, c.id) === st);
@@ -185,7 +190,8 @@ export function reportMarkdown(s: AppState): string {
     `Report made ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`, '',
     `- ${sum.solid} solid, ${sum.cracked + sum.flagged} to firm up, ${sum.ready} ready to learn (${sum.placed} of ${CONCEPTS.length} concepts placed)`,
     `- ${Math.round(s.week.minutes)} of ${s.week.goal} minutes this week`,
-    `- ${s.points} Brain points for effort and strategy`, ''
+    `- ${s.points} Brain points for effort and strategy`,
+    ...(pyLessons(s) ? [`- ${pyLessons(s)} Python course ${pyLessons(s) === 1 ? 'lesson' : 'lessons'} finished`] : []), ''
   ];
   const section = (title: string, list: typeof CONCEPTS, extra?: (id: string) => string) => {
     if (!list.length) return;

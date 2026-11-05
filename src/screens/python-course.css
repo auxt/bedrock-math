@@ -1,0 +1,14 @@
+/* Python course: unit list and lesson pages. */
+.py-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.py-unit h3 { font-size: 1.1rem; }
+.py-lessons { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.py-lessons a { display: flex; gap: 10px; align-items: center; min-height: 40px; padding: 6px 10px; border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); background: var(--surface-2); }
+.py-lessons a:hover { background: var(--brand-soft); }
+.py-lessons .tick { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; border: 1.5px solid var(--line); background: var(--surface); font-size: 0.8rem; font-weight: 700; }
+.py-lessons a.done .tick { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.py-lesson { max-width: 900px; }
+.py-blocks { gap: 16px; }
+.py-codeblock h3 { font-size: 1.05rem; }
+.py-exercise { border: 1px solid var(--line); }
+.py-unavail { border: 1px solid var(--line); background: var(--surface-2); padding: 10px 14px; border-radius: var(--radius-sm); }
+.py-unit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
