@@ -1,0 +1,7 @@
+const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+
+export const MapIcon = () => <svg viewBox="0 0 24 24" {...base}><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></svg>;
+export const ReviewIcon = () => <svg viewBox="0 0 24 24" {...base}><path d="M12 7v5l3 2" /><circle cx="12" cy="12" r="9" /></svg>;
+export const ParentIcon = () => <svg viewBox="0 0 24 24" {...base}><circle cx="9" cy="8" r="3" /><path d="M3 19c0-3 3-5 6-5s6 2 6 5" /><circle cx="17" cy="9" r="2.5" /><path d="M16 14c3 0 5 2 5 4.5" /></svg>;
+export const MeIcon = () => <svg viewBox="0 0 24 24" {...base}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>;
+export const BackIcon = () => <svg viewBox="0 0 24 24" width="18" height="18" {...base} strokeWidth={2}><path d="M15 6l-6 6 6 6" /></svg>;

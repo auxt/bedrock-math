@@ -1,0 +1,12 @@
+/* Missions: shared bits on top of the app's tokens (light and dark come from styles.css). */
+.mission-chart svg { max-width: 100%; height: auto; }
+.mission-readout { font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+.mission-readout .muted { font-weight: 400; font-family: var(--font-body); }
+.mission-input { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 160px; min-width: 0; }
+.mission-input input { width: 100%; min-width: 0; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; background: var(--surface); }
+.mission-input .unit { font-weight: 700; color: var(--amber-text); white-space: nowrap; }
+.mission-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.85rem; color: var(--ink-2); }
+.mission-key span { display: inline-flex; align-items: center; gap: 6px; }
+.mission-key i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+.mission-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 560px) { .mission-panels { grid-template-columns: minmax(0, 1fr); } }
