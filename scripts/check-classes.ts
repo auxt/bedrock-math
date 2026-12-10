@@ -1,4 +1,4 @@
-// Checks the Classes (Calculus, Matrix algebra, Economic models).
+// Checks the Classes (Calculus, Matrix algebra, Economic models, Computer science).
 // Usage (from the repository root, needs python3 with numpy): npm run check:classes [-- <part, e.g. calculus-1>] [--quiet]
 //   Structure, length, UK spelling, no LaTeX, no money outside the economics class; then runs every code block,
 //   exercise starter and solution with python3 (stdlib + numpy + src/py/bedrock.py) and compares the output.
@@ -20,6 +20,13 @@ import { ECON_3 } from '../src/data/classes/econ-3';
 import { ECON_4 } from '../src/data/classes/econ-4';
 import { ECON_5 } from '../src/data/classes/econ-5';
 import { ECON_6 } from '../src/data/classes/econ-6';
+import { CS_1 } from '../src/data/classes/cs-1';
+import { CS_2 } from '../src/data/classes/cs-2';
+import { CS_3 } from '../src/data/classes/cs-3';
+import { CS_4 } from '../src/data/classes/cs-4';
+import { CS_5 } from '../src/data/classes/cs-5';
+import { CS_6 } from '../src/data/classes/cs-6';
+import { CS_7 } from '../src/data/classes/cs-7';
 
 const PARTS: Record<string, { units: any[]; prefix: string; money: boolean; unitIds: string[] }> = {
   'calculus-1': { units: CALC_1, prefix: 'calc-', money: false, unitIds: ['calc-functions-limits', 'calc-derivative'] },
@@ -36,6 +43,13 @@ const PARTS: Record<string, { units: any[]; prefix: string; money: boolean; unit
   'econ-4': { units: ECON_4, prefix: 'econ-', money: true, unitIds: ['econ-open', 'econ-dynamics'] },
   'econ-5': { units: ECON_5, prefix: 'econ-', money: true, unitIds: ['econ-growth', 'econ-modern'] },
   'econ-6': { units: ECON_6, prefix: 'econ-', money: true, unitIds: ['econ-capstone'] },
+  'cs-1': { units: CS_1, prefix: 'cs-', money: false, unitIds: ['cs-data'] },
+  'cs-2': { units: CS_2, prefix: 'cs-', money: false, unitIds: ['cs-logic'] },
+  'cs-3': { units: CS_3, prefix: 'cs-', money: false, unitIds: ['cs-hardware', 'cs-software'] },
+  'cs-4': { units: CS_4, prefix: 'cs-', money: false, unitIds: ['cs-algorithms'] },
+  'cs-5': { units: CS_5, prefix: 'cs-', money: false, unitIds: ['cs-networks'] },
+  'cs-6': { units: CS_6, prefix: 'cs-', money: false, unitIds: ['cs-crypto'] },
+  'cs-7': { units: CS_7, prefix: 'cs-', money: false, unitIds: ['cs-theory'] },
 };
 
 const PY_DIR = join(process.cwd(), 'src', 'py');
@@ -53,7 +67,7 @@ const US = /\bcolor|\bcenter(s|ed)?\b|\bmeters?\b|\bliters?\b|\bfavorite|\bbehav
 const VISUALS = new Set(['placevalue', 'numberline', 'bars', 'balance', 'area', 'triangle', 'blocks', 'graph', 'vectors', 'argand', 'matrix']);
 const PLOTS = new Set(['line', 'through-origin', 'two-lines', 'parabola', 'exp-vs-linear', 'log', 'tangent', 'area-under', 'decay', 'oscillation', 'normal', 'scatter-line', 'newton', 'taylor', 'shift', 'contour', 'constraint']);
 const BOX = new Set(['definition', 'theorem', 'rule', 'method', 'model']);
-const IMPORTS = new Set(['math', 'cmath', 'random', 'statistics', 'fractions', 'decimal', 'itertools', 'functools', 'collections', 'numpy', 'bedrock', 'string', 'json', 're', 'dataclasses', 'typing', 'heapq', 'bisect', 'operator', 'copy']);
+const IMPORTS = new Set(['math', 'cmath', 'random', 'statistics', 'fractions', 'decimal', 'itertools', 'functools', 'collections', 'numpy', 'bedrock', 'string', 'json', 're', 'dataclasses', 'typing', 'heapq', 'bisect', 'operator', 'copy', 'hashlib', 'hmac', 'base64', 'binascii', 'struct', 'zlib', 'ipaddress', 'unicodedata', 'textwrap', 'enum', 'time']);
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 function prose(where: string, s: unknown, money: boolean) {
@@ -142,6 +156,7 @@ function checkPart(name: string) {
         else if (b.t === 'check') { prose(bw + ' q', b.q, P.money); prose(bw + ' a', b.a, P.money); n += words(b.q + ' ' + b.a); }
         else if (b.t === 'visual') { if (!VISUALS.has(b.v?.kind)) problems.push(`${bw}: unknown visual kind ${b.v?.kind}`); if (b.v?.kind === 'graph' && !PLOTS.has(b.v.plot)) problems.push(`${bw}: unknown graph plot ${b.v.plot}`); }
         else if (b.t === 'chart') checkChart(bw, b.chart, P.money);
+        else if (b.t === 'table') { const r = b.rows, h = b.head; if (!Array.isArray(h) || !h.length || h.length > 8 || !Array.isArray(r) || !r.length || r.length > 20 || r.some((row: any) => !Array.isArray(row) || row.length !== h.length || row.some((c: any) => typeof c !== 'string'))) problems.push(`${bw}: table needs 1–8 head cells and 1–20 rows of strings, each as long as the head`); else { [...h, ...r.flat()].forEach((c: string, k: number) => { if (c.trim()) prose(`${bw} cell ${k + 1}`, c, P.money); }); } if (b.caption) prose(bw + ' caption', b.caption, P.money); }
         else if (b.t === 'matrix') { const r = b.rows; if (!Array.isArray(r) || !r.length || r.length > 8 || r.some((row: any) => !Array.isArray(row) || row.length !== r[0].length || row.length > 8 || row.some((c: any) => typeof c !== 'string'))) problems.push(`${bw}: matrix rows must be 1–8 equal-length lists of strings (at most 8 columns)`); if (b.aug !== undefined && !(b.aug > 0 && b.aug < (r?.[0]?.length ?? 0))) problems.push(`${bw}: aug must be a column index inside the matrix`); if (b.label) prose(bw + ' label', b.label, P.money); }
         else if (b.t === 'code') { if (b.title) prose(bw + ' title', b.title, P.money); (b.explain ?? []).forEach((s: string, k: number) => { prose(`${bw} explain ${k + 1}`, s, P.money); n += words(s); }); if (!b.explain?.length) problems.push(`${bw}: code block needs explain items`); if (typeof b.output !== 'string') problems.push(`${bw}: output must be a string`); else if (!b.output && !/show\(/.test(b.code)) problems.push(`${bw}: prints nothing and draws nothing`); codeCheck(bw, b.code ?? '', P.money); run(bw, b.code ?? '', b.output ?? ''); }
         else problems.push(`${bw}: unknown block type ${b.t}`);

@@ -21,6 +21,7 @@ export type ClassBlock =
   | { t: 'check'; q: string; a: string }                                               // a quick question; the answer is revealed on tap
   | { t: 'visual'; v: Visual }                                                         // one of the fixed Learn-page diagrams
   | { t: 'chart'; chart: ChartData }                                                   // a chart from precomputed points
+  | { t: 'table'; caption?: string; head: string[]; rows: string[][] }               // a small table, e.g. a truth table (≤ 8 columns, ≤ 20 rows); cells may use **bold** and backticks
   | { t: 'matrix'; label?: string; rows: string[][]; aug?: number }                    // a matrix shown in brackets; label e.g. 'A =', aug = column index where an augmented bar goes
   | { t: 'code'; title?: string; code: string; output: string; explain?: string[] };   // runnable Python; output is checked automatically
 
@@ -37,7 +38,7 @@ export interface ClassExercise {
 export interface Practice { q: string; a: string }
 
 export interface ClassLesson {
-  id: string;            // kebab-case, unique across all classes, starting with the class prefix: calc-, la- or econ-
+  id: string;            // kebab-case, unique across all classes, starting with the class prefix: calc-, la-, econ- or cs-
   title: string;
   summary: string;       // one sentence: what you can do after it
   blocks: ClassBlock[];
@@ -53,7 +54,7 @@ export interface ClassUnit {
 }
 
 export interface ClassCourse {
-  id: 'calculus' | 'linalg' | 'econ';
+  id: 'calculus' | 'linalg' | 'econ' | 'cs';
   title: string;
   subtitle: string;
   summary: string;

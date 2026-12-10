@@ -17,7 +17,7 @@ A foundations-first maths web app for learners from age 10 up. This prototype co
 - **Offline app**: `dist/bedrock-math-offline.html` (or "Download the offline app" in Me) is the whole app in one file, for Ollama and API-key use.
 - **Topic tabs**: every concept has Overview (the Learn page), Lectures (4 per topic, with step-by-step worked examples, diagrams and check questions), Real life (4 detailed scenarios from different fields) and Python (3 runnable examples). Routes: `#explain-<id>`, `#explain-<id>/lectures/<n>`, `#explain-<id>/real-life`, `#explain-<id>/python`.
 - **Python course** (`#python`, `#python/<lesson-id>`): 18 units and 60 lessons from Hello World to modelling in physics, engineering and economics; 130 exercises checked by comparing printed output. Progress is `pythonDone` in the state (lesson ids, and `<lesson-id>/<n>` for exercises), included in profile files and merges.
-- **Classes** (`#classes`, `#classes/<class>`, `#class/<lesson-id>`): Calculus, Matrix algebra and Economic models, built up from the basics. Lessons are made of blocks (paragraphs, notes, definition/theorem/rule/method/model boxes, step-by-step worked examples, checks, diagrams, charts from precomputed points with labelled marks, matrices with an optional augmented bar, runnable Python), then practice problems with worked answers and checked Python exercises. Progress is `classDone` in the state (lesson ids, and `<lesson-id>/<n>` for exercises), included in profile files, progress codes and merges. Money is allowed in Economic models only.
+- **Classes** (`#classes`, `#classes/<class>`, `#class/<lesson-id>`): Calculus, Matrix algebra, Economic models and Computer science, built up from the basics. Lessons are made of blocks (paragraphs, notes, definition/theorem/rule/method/model boxes, step-by-step worked examples, checks, diagrams, charts from precomputed points with labelled marks, matrices with an optional augmented bar, runnable Python), then practice problems with worked answers and checked Python exercises. Progress is `classDone` in the state (lesson ids, and `<lesson-id>/<n>` for exercises), included in profile files, progress codes and merges. Money is allowed in Economic models only.
 - **Root-cause tracer**: a failed check probes prerequisites, deepest first, until it finds the broken one.
 - **Weekly checkup**: spaced, interleaved review; intervals grow with confident correct answers.
 - **Parent view** and a **Me** page (age band, weekly goal, progress code to move devices, reset).
@@ -59,8 +59,8 @@ npm run artifact   # also writes dist/bedrock-math.html (page to publish) and di
 | `src/engine/python.ts` | Python runtime: Pyodide in a module worker, runs, Stop and time limit, charts, `window.__bedrockPy` test hook |
 | `src/components/python/` | Python window (editor, Run/Stop/Reset, Input box, output, errors, expected-output check) and charts |
 | `src/components/deep/` | Topic tabs: Lectures, Real life, Python |
-| `src/data/classes/` | The classes: `types.ts` (format), one file per part (`calculus-1` … `econ-6`), `index.ts` puts them together |
-| `src/screens/Classes.tsx` | Classes home, class page and lesson page (boxes, charts, matrices, practice, exercises) |
+| `src/data/classes/` | The classes: `types.ts` (format), one file per part (`calculus-1` … `econ-6`, `cs-1` … `cs-7`), `index.ts` puts them together |
+| `src/screens/Classes.tsx` | Classes home, class page and lesson page (boxes, charts, matrices, tables, practice, exercises) |
 
 ## Adding a concept
 

@@ -1,5 +1,5 @@
-// Bedrock Math offline support. Version 58522025a5.
-const VERSION = '58522025a5';
+// Bedrock Math offline support. Version 44eb0e14f5.
+const VERSION = '44eb0e14f5';
 const CACHE = 'bedrock-' + VERSION;
 // Python (about 16 MB) has its own cache, kept across app updates and filled the first time Python runs.
 const PY_CACHE = 'pyodide-314.0.7';

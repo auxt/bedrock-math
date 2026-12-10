@@ -30,7 +30,7 @@ function markDone(key: string, points = 0) {
 const looksLikeCode = (s: string) => /^[\x20-\x7E]+$/.test(s) && /\bnp\.|\bdef |\bimport |\bprint\(|\brange\(|\blen\(|_|==|\[\]|\bfor .* in |[a-z]\.[a-z]{2,}\(|\b(True|False|None)\b/.test(s);
 /** Lesson ids written in the text (e.g. econ-is-lm-equilibrium) become links showing the lesson's title. */
 function LessonLinks({ text }: { text: string }) {
-  const parts = text.split(/\b((?:calc|la|econ)-[a-z0-9]+(?:-[a-z0-9]+)*)\b/g);
+  const parts = text.split(/\b((?:calc|la|econ|cs)-[a-z0-9]+(?:-[a-z0-9]+)*)\b/g);
   return <>{parts.map((p, i) => i % 2 && BY_LESSON[p]
     ? <a key={i} className="cls-ref" href={`#class/${p}`}>{BY_LESSON[p].lesson.title}</a>
     : <Fragment key={i}>{p}</Fragment>)}</>;
@@ -110,6 +110,15 @@ function Block({ b, i, lesson }: { b: ClassBlock; i: number; lesson: ClassLesson
     case 'visual': return <VisualView v={b.v} label={`Diagram for ${lesson.title}`} />;
     case 'chart': return <ChartView chart={b.chart} index={i} />;
     case 'matrix': return <MatrixView label={b.label} rows={b.rows} aug={b.aug} />;
+    case 'table': return (
+      <figure className="cls-table-wrap">
+        {b.caption && <figcaption className="small muted"><ClassText text={b.caption} /></figcaption>}
+        <table className="cls-table">
+          <thead><tr>{b.head.map((h, k) => <th key={k} scope="col"><ClassText text={h} /></th>)}</tr></thead>
+          <tbody>{b.rows.map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j}><ClassText text={c} /></td>)}</tr>)}</tbody>
+        </table>
+      </figure>
+    );
     case 'code': return (
       <div className="stack py-codeblock">
         {b.title && <h3>{b.title}</h3>}

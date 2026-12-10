@@ -19,7 +19,7 @@ Most maths trouble comes from a crack lower down: a shaky idea about decimals or
 - **Real-life examples, worked in detail.** Four situations per topic, each from a different field (sport, nature, cooking, music, science, physics, engineering, economics and more), worked through with real numbers, then what it shows and what goes wrong with the classic mistake.
 - **A Python window on every topic.** Three runnable examples per topic show how to put the idea into Python, with charts. Real Python runs inside the app, offline.
 - **A whole Python course.** From `print("Hello World!")` to mathematical modelling in physics, engineering and economics: 18 units, 60 lessons and 130 exercises that check your program's output.
-- **University-style classes.** Calculus, Matrix algebra and Economic models, each built up from the basics: definitions and theorems, worked examples, practice by hand and runnable Python in every lesson. Economic models goes from supply and demand through the Keynesian cross and **IS-LM** to AD-AS, the open economy, dynamics, growth and New Keynesian models.
+- **University-style classes.** Calculus, Matrix algebra, Economic models and Computer science, each built up from the basics: definitions and theorems, worked examples, practice by hand and runnable Python in every lesson. Economic models goes from supply and demand through the Keynesian cross and **IS-LM** to AD-AS, the open economy, dynamics, growth and New Keynesian models. Computer science goes from bits and logic gates through hardware, software, algorithms and networks to cryptography, theory, machine learning and quantum computing.
 - **A terrain map of 44 concepts.** Bedrock (place value, the equals sign) at the bottom; GCSE, A-level, university year 1 and degree-track topics above. Every topic is a labelled rectangle in its tier row that shows whether it is *solid*, *cracked* (right but unsure), *flagged* (a misconception) or *ready to learn*. Tap one to read its explanation or start its lesson.
 - **Lessons you do, not just watch.** Read the explanation, explore an interactive, follow a worked example, finish a half-done one, solve two on your own with a hint ladder, use it in a real situation, then a short mastery check. Jump to any step from the step bar.
 - **A root-cause tracer.** If a check fails, it probes the ideas underneath, deepest first, until it finds the one that's actually broken.
@@ -70,15 +70,16 @@ Python is the real thing (CPython 3.14 with NumPy, through [Pyodide](https://pyo
 
 ## Classes
 
-The **Classes** tab has three university-style courses that start from the basics and go a long way up. Each lesson builds the idea step by step: intuition first, then definitions and theorems in clear boxes, worked examples you reveal one step at a time, diagrams and matrices, check-yourself questions, runnable Python that mirrors the maths, problems to do by hand with worked answers, and Python exercises that check your output.
+The **Classes** tab has four university-style courses that start from the basics and go a long way up. Each lesson builds the idea step by step: intuition first, then definitions and theorems in clear boxes, worked examples you reveal one step at a time, diagrams and matrices, check-yourself questions, runnable Python that mirrors the maths, problems to do by hand with worked answers, and Python exercises that check your output.
 
-There are 78 lessons in all (Calculus 25, Matrix algebra 19, Economic models 34), with 722 runnable Python examples and exercises. Calculus and Matrix algebra keep the app's no-money rule; Economic models is the one place that uses money, prices and interest rates.
+There are 107 lessons in all (Calculus 25, Matrix algebra 19, Economic models 34, Computer science 29), with 1,028 runnable Python examples and exercises. Calculus, Matrix algebra and Computer science keep the app's no-money rule; Economic models is the one place that uses money, prices and interest rates.
 
 | Class | From the basics to |
 | --- | --- |
 | Calculus | Functions and limits · the derivative · rules of differentiation · using derivatives · integration · series and differential equations · calculus of several variables (gradients, Hessians, Lagrange multipliers, double integrals) |
 | Matrix algebra | Vectors · matrices and transformations · linear systems and Gaussian elimination · determinants and inverses · vector spaces and least squares · eigenvalues, diagonalisation, quadratic forms and systems of linear ODEs |
 | Economic models | Markets and elasticity · optimisation for firms and consumers · national income and the Keynesian cross · IS-LM · fiscal and monetary policy with comparative statics · AD-AS and the Phillips curve · the open economy (Mundell–Fleming) · dynamic models · growth (Solow, Ramsey) · New Keynesian and DSGE models · capstone projects |
+| Computer science | Bits, binary arithmetic and how text, images and sound are stored · Boolean logic, logic gates, adders, an ALU and memory circuits · how a computer works: parts, a simulated CPU, machine code and an assembler · software: interpreters and compilers, operating systems, testing and version control · algorithms and data structures · networks, the web and error-correcting codes · cryptography: classical ciphers, symmetric encryption, hashing and passwords, public-key (Diffie–Hellman, RSA) · theory: state machines, Turing machines and the halting problem, P vs NP, machine learning, quantum computing |
 
 ![A class lesson on fiscal policy in IS-LM: the IS curve shifts right and the economy moves along LM from E to E′, with the fixed-interest-rate outcome K for comparison](media/screenshots/classes.png)
 
@@ -170,7 +171,7 @@ Developer notes (code map, how to add a concept, the tutor, Ollama setup): [DEVE
 | `src/data/` | The knowledge graph, misconception library, question generators and the explanation pages (`src/data/lessons/`) |
 | `src/data/deep/` | Lecture series, real-life examples and Python examples for every topic |
 | `src/data/course/` | The Python course, from Hello World to modelling |
-| `src/data/classes/` | The classes: Calculus, Matrix algebra and Economic models |
+| `src/data/classes/` | The classes: Calculus, Matrix algebra, Economic models and Computer science |
 | `src/py/` | The `bedrock` chart helper and the start-up code for Python windows |
 | `src/engine/` | Placement, mastery and review, state and merging, transfer formats, the AI tutor, sync, the Python runtime |
 | `src/components/` | Questions, the map, interactives, missions, tutor panel, transfer panel, Python window and charts, topic tabs |
@@ -183,7 +184,7 @@ Developer notes (code map, how to add a concept, the tutor, Ollama setup): [DEVE
 
 ## Status
 
-A working prototype, made for families first. Next on the list: a computer science stream from the basics up, a teacher view, deeper degree tracks (Laplace and Fourier transforms, vector calculus, statistics), and checking the placement check against an external benchmark.
+A working prototype, made for families first. Next on the list: a teacher view, deeper degree tracks (Laplace and Fourier transforms, vector calculus, statistics), and checking the placement check against an external benchmark.
 
 ## Licence
 

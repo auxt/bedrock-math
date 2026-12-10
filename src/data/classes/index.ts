@@ -12,6 +12,13 @@ import { ECON_3 } from './econ-3';
 import { ECON_4 } from './econ-4';
 import { ECON_5 } from './econ-5';
 import { ECON_6 } from './econ-6';
+import { CS_1 } from './cs-1';
+import { CS_2 } from './cs-2';
+import { CS_3 } from './cs-3';
+import { CS_4 } from './cs-4';
+import { CS_5 } from './cs-5';
+import { CS_6 } from './cs-6';
+import { CS_7 } from './cs-7';
 import type { ClassCourse } from './types';
 
 export const CLASSES: ClassCourse[] = [
@@ -35,8 +42,15 @@ export const CLASSES: ClassCourse[] = [
     subtitle: 'From supply and demand to IS-LM and modern macro',
     summary: 'Markets and optimisation, national income, IS-LM, AD-AS, the open economy, dynamics, growth and New Keynesian models, built with calculus, matrices and Python.',
     units: [...ECON_1, ...ECON_2, ...ECON_3, ...ECON_4, ...ECON_5, ...ECON_6]
+  },
+  {
+    id: 'cs',
+    title: 'Computer science',
+    subtitle: 'From bits and logic gates to cryptography and AI',
+    summary: 'How computers represent information, logic gates and circuits, hardware and software, algorithms, networks, cryptography and the theory of computation, each built in Python.',
+    units: [...CS_1, ...CS_2, ...CS_3, ...CS_4, ...CS_5, ...CS_6, ...CS_7]
   }
 ];
 
-export const CLASS_PREFIX: Record<ClassCourse['id'], string> = { calculus: 'calc-', linalg: 'la-', econ: 'econ-' };
+export const CLASS_PREFIX: Record<ClassCourse['id'], string> = { calculus: 'calc-', linalg: 'la-', econ: 'econ-', cs: 'cs-' };
 export type { ClassCourse, ClassUnit, ClassLesson, ClassBlock, ClassExercise, Practice, ChartData } from './types';
