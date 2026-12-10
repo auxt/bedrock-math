@@ -1,0 +1,8 @@
+#!/bin/bash
+# Bedrock Math launcher: opens the web app (works offline after the first visit) in its own app window.
+# Prefers a Chromium browser by bundle id for an app-style window without tabs; falls back to Safari.
+URL="https://auxt.github.io/bedrock-math/"
+for BID in com.google.Chrome com.microsoft.edgemac com.brave.Browser company.thebrowser.Browser org.chromium.Chromium; do
+  if open -nb "$BID" --args --app="$URL" --window-size=1400,950 2>/dev/null; then exit 0; fi
+done
+open -b com.apple.Safari "$URL" 2>/dev/null || open "$URL"
