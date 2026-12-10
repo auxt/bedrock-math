@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { BY_ID, CONCEPTS } from '../data/concepts';
 import { makeItem, makeRng } from '../data/items';
 import { Question } from '../components/Question';
-import { HexMap, Legend } from '../components/HexMap';
+import { TerrainMap, Legend } from '../components/TerrainMap';
 import { answer, MAX_QUESTIONS, nextConcept, startDiagnostic, type DiagState } from '../engine/diagnostic';
 import { offTrack, statusOf } from '../engine/graph';
 import { getState, update } from '../engine/store';
@@ -45,7 +45,7 @@ export function Placement({ state, onlyNew = false }: { state: AppState; onlyNew
       <div className="container">
         <div><div className="eyebrow">Placement check done</div><h1 style={{ marginTop: 4 }}>Here’s your map</h1></div>
         <div className="two">
-          <div className="card stack"><div className="mapwrap"><HexMap state={s} selected={null} onSelect={(id) => { location.hash = `learn-${id}`; }} /></div><Legend /></div>
+          <div className="card stack"><div className="mapwrap"><TerrainMap state={s} selected={null} onSelect={(id) => { location.hash = `learn-${id}`; }} /></div><Legend /></div>
           <div className="stack">
             <div className="card"><strong>{solid.length} solid</strong><p className="small muted" style={{ marginTop: 4 }}>{solid.map((c) => c.name).join(', ') || 'None yet: that’s fine, we start at the bedrock.'}</p></div>
             {flagged.length > 0 && <div className="card flag"><strong>{flagged.length} flagged</strong><p className="small" style={{ marginTop: 4 }}>{flagged.map((c) => c.name).join(', ')}. You were sure about an answer that shows a common mix-up. These are quick to fix.</p></div>}

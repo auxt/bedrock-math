@@ -18,7 +18,8 @@
     "pwa": "npm run build && node scripts/build-pwa.mjs",
     "site": "npm run build && node scripts/build-pwa.mjs docs",
     "pyodide": "node scripts/fetch-pyodide.mjs",
-    "check:content": "esbuild scripts/check-content.ts --bundle --platform=node --log-level=error --outfile=node_modules/.cache/check-content.cjs && node node_modules/.cache/check-content.cjs"
+    "check:content": "esbuild scripts/check-content.ts --bundle --platform=node --log-level=error --outfile=node_modules/.cache/check-content.cjs && node node_modules/.cache/check-content.cjs",
+    "check:classes": "esbuild scripts/check-classes.ts --bundle --platform=node --log-level=error --outfile=node_modules/.cache/check-classes.cjs && node node_modules/.cache/check-classes.cjs"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",

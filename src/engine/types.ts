@@ -13,7 +13,7 @@ export interface Concept {
   name: string;
   strand: Strand;
   tier: number;
-  col: number; // hex column 0-9 on the terrain map
+  col: number; // column 0-9 on the terrain map (two per strand)
   prereqs: string[];
   explore: ExploreKind;
   mission?: MissionId;
@@ -65,6 +65,7 @@ export interface AppState {
   log: { t: number; c: string; ok: boolean }[];
   tutorLog?: TutorLogEntry[]; // questions asked to the AI tutor (shown in the parent view)
   pythonDone?: string[]; // Python course: finished lessons ('hello-world') and exercises ('hello-world/1')
+  classDone?: string[];  // Classes: finished lessons ('calc-limits') and exercises ('calc-limits/1')
   savedAt?: number; // epoch ms of the last change on any device
 }
 

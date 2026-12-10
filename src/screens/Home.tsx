@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BY_ID, CONCEPTS, MISCONCEPTIONS, STRAND_LABEL } from '../data/concepts';
-import { HexMap, Legend } from '../components/HexMap';
+import { TerrainMap, Legend } from '../components/TerrainMap';
 import { TrackPicker } from '../components/TrackPicker';
 import { needsTrackChoice, offTrack, rec, statusOf, STATUS_WORD, suggestions, TRACK_LABEL } from '../engine/graph';
 import { dueForReview } from '../engine/mastery';
@@ -96,8 +96,8 @@ export function Home({ state }: { state: AppState }) {
 
       <div className="two home-two">
         <section className="card stack" aria-label="Terrain map">
-          <div className="row" style={{ alignItems: 'baseline' }}><h2>Your terrain</h2><span className="small muted">Bedrock at the bottom. Tap a hex.</span></div>
-          <div className="mapwrap"><HexMap state={state} selected={selected} onSelect={setSelected} /></div>
+          <div className="row" style={{ alignItems: 'baseline' }}><h2>Your terrain</h2><span className="small muted">Bedrock at the bottom. Tap a topic.</span></div>
+          <div className="mapwrap"><TerrainMap state={state} selected={selected} onSelect={setSelected} /></div>
           <Legend />
           {sel && selStatus && (
             <div className={`card ${selStatus === 'flagged' ? 'flag' : ''}`} style={{ background: 'var(--surface-2)' }}>
@@ -120,7 +120,7 @@ export function Home({ state }: { state: AppState }) {
           )}
         </section>
 
-        <aside className="stack">
+        <aside className="home-picks" aria-label="Next climbs">
           <div><h2>Pick your next climb</h2><p className="small muted" style={{ marginTop: 4 }}>Any of these counts toward your week.</p></div>
           {picks.map((s, i) => (
             <a key={s.id} href={`#learn-${s.id}`} className={`card ${i === 0 && s.kind === 'new' ? 'night' : ''}`} style={{ textDecoration: 'none', color: i === 0 && s.kind === 'new' ? 'var(--night-ink)' : 'var(--ink)', display: 'block' }}>

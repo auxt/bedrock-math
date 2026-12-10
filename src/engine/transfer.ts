@@ -80,7 +80,8 @@ function compact(s: AppState) {
     pt: s.points,
     sw: s.solidThisWeek,
     sa: mins(s.savedAt),
-    ...(s.pythonDone?.length ? { py: s.pythonDone } : {})
+    ...(s.pythonDone?.length ? { py: s.pythonDone } : {}),
+    ...(s.classDone?.length ? { cl: s.classDone } : {})
   };
 }
 
@@ -101,7 +102,8 @@ function expand(x: ReturnType<typeof compact>): unknown {
     reflections: [],
     log: [],
     savedAt: x.sa ? x.sa * MIN : undefined,
-    pythonDone: (x as { py?: string[] }).py ?? []
+    pythonDone: (x as { py?: string[] }).py ?? [],
+    classDone: (x as { cl?: string[] }).cl ?? []
   };
 }
 
@@ -180,6 +182,8 @@ export function activityCsv(s: AppState): string {
 
 /** Python course lessons finished (exercise entries look like 'lesson-id/1' and are not counted). */
 export const pyLessons = (s: AppState) => (s.pythonDone ?? []).filter((x) => !x.includes('/')).length;
+/** Class lessons finished (Calculus, Matrix algebra, Economic models). */
+export const classLessons = (s: AppState) => (s.classDone ?? []).filter((x) => !x.includes('/')).length;
 
 export function reportMarkdown(s: AppState): string {
   const name = s.profile?.name || 'Learner';
@@ -191,7 +195,8 @@ export function reportMarkdown(s: AppState): string {
     `- ${sum.solid} solid, ${sum.cracked + sum.flagged} to firm up, ${sum.ready} ready to learn (${sum.placed} of ${CONCEPTS.length} concepts placed)`,
     `- ${Math.round(s.week.minutes)} of ${s.week.goal} minutes this week`,
     `- ${s.points} Brain points for effort and strategy`,
-    ...(pyLessons(s) ? [`- ${pyLessons(s)} Python course ${pyLessons(s) === 1 ? 'lesson' : 'lessons'} finished`] : []), ''
+    ...(pyLessons(s) ? [`- ${pyLessons(s)} Python course ${pyLessons(s) === 1 ? 'lesson' : 'lessons'} finished`] : []),
+    ...(classLessons(s) ? [`- ${classLessons(s)} class ${classLessons(s) === 1 ? 'lesson' : 'lessons'} finished (Calculus, Matrix algebra, Economic models)`] : []), ''
   ];
   const section = (title: string, list: typeof CONCEPTS, extra?: (id: string) => string) => {
     if (!list.length) return;

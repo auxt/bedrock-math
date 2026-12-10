@@ -13,8 +13,8 @@ export const APP_PYTHON_URL = 'https://auxt.github.io/bedrock-math/#python';
 export const RUN_LIMIT_MS = 15000;
 export const MAX_LINES = 2000;
 
-export interface ChartSeries { kind: 'line' | 'scatter' | 'bar'; x?: number[]; y: number[]; labels?: string[]; label: string | null }
-export interface ChartSpec { title: string | null; xlabel: string | null; ylabel: string | null; series: ChartSeries[] }
+export interface ChartSeries { kind: 'line' | 'scatter' | 'bar'; x?: number[]; y: number[]; labels?: string[]; label: string | null; dashed?: boolean }
+export interface ChartSpec { title: string | null; xlabel: string | null; ylabel: string | null; series: ChartSeries[]; marks?: { x: number; y: number; label: string }[] }
 export interface PyError { type: string; message: string; line: number | null; trace: string }
 export interface RunResult {
   stdout: string;

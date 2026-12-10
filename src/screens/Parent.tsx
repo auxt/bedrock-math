@@ -1,6 +1,6 @@
 import { BY_ID, MISCONCEPTIONS } from '../data/concepts';
 import { BackIcon } from '../components/Icons';
-import { pyLessons } from '../engine/transfer';
+import { classLessons, pyLessons } from '../engine/transfer';
 import type { AppState } from '../engine/types';
 
 export function Parent({ state }: { state: AppState }) {
@@ -25,6 +25,7 @@ export function Parent({ state }: { state: AppState }) {
         <div className="card grow"><div className="num" style={{ fontSize: '1.6rem', fontWeight: 700 }}>{state.solidThisWeek.length}</div><div className="small muted">concepts made solid this week</div></div>
         <div className="card grow"><div className="num" style={{ fontSize: '1.6rem', fontWeight: 700 }}>{state.reflections.length}</div><div className="small muted">real-world reflections written</div></div>
         {pyLessons(state) > 0 && <div className="card grow"><div className="num" style={{ fontSize: '1.6rem', fontWeight: 700 }}>{pyLessons(state)}</div><div className="small muted">Python course lessons finished</div></div>}
+        {classLessons(state) > 0 && <div className="card grow"><div className="num" style={{ fontSize: '1.6rem', fontWeight: 700 }}>{classLessons(state)}</div><div className="small muted">Class lessons finished</div></div>}
       </div>
       {state.solidThisWeek.length > 0 && (
         <div className="card"><div className="eyebrow">Now solid</div><ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{state.solidThisWeek.map((id) => <li key={id}>{BY_ID[id].name}</li>)}</ul></div>

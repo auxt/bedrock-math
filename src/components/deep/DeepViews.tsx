@@ -12,7 +12,7 @@ export const FIELD_LABEL: Record<Field, string> = {
 };
 
 /** Steps that appear one at a time, with "Show all". */
-function Reveal({ steps, done, start = 0, nextLabel = 'Next step' }: { steps: string[]; done: JSX.Element; start?: number; nextLabel?: string }) {
+export function Reveal({ steps, done, start = 0, nextLabel = 'Next step' }: { steps: string[]; done: JSX.Element; start?: number; nextLabel?: string }) {
   const [n, setN] = useState(start);
   return (
     <>
@@ -27,7 +27,7 @@ function Reveal({ steps, done, start = 0, nextLabel = 'Next step' }: { steps: st
   );
 }
 
-function Check({ q, a }: { q: string; a: string }) {
+export function Check({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
     <section className="card amber stack deep-check">

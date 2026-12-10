@@ -26,7 +26,8 @@ export function emptyState(): AppState {
     reflections: [],
     log: [],
     tutorLog: [],
-    pythonDone: []
+    pythonDone: [],
+    classDone: []
   };
 }
 
@@ -86,6 +87,7 @@ export function normalize(raw: unknown): AppState | null {
     .map((x) => ({ t: num(x.t), c: str(x.c), q: str(x.q).slice(0, 200), provider: str(x.provider) }))
     .slice(-100);
   out.pythonDone = [...new Set(arr<string>(s.pythonDone).filter((x) => typeof x === 'string' && PY_ID.test(x)))].slice(0, 600);
+  out.classDone = [...new Set(arr<string>(s.classDone).filter((x) => typeof x === 'string' && PY_ID.test(x)))].slice(0, 800);
   if (typeof s.savedAt === 'number') out.savedAt = s.savedAt;
   return rollWeek(out);
 }
@@ -172,6 +174,7 @@ export function mergeStates(a: AppState, b: AppState): AppState {
   out.reflections = key([...a.reflections, ...b.reflections], (x) => `${x.t}|${x.conceptId}`).sort((x, y) => x.t - y.t).slice(-60);
   out.tutorLog = key([...(a.tutorLog ?? []), ...(b.tutorLog ?? [])], (x) => `${x.t}|${x.q}`).sort((x, y) => x.t - y.t).slice(-100);
   out.pythonDone = [...new Set([...(a.pythonDone ?? []), ...(b.pythonDone ?? [])])].slice(0, 600);
+  out.classDone = [...new Set([...(a.classDone ?? []), ...(b.classDone ?? [])])].slice(0, 800);
   out.points = Math.max(a.points, b.points);
   if (a.week.key === b.week.key) {
     out.week = { key: a.week.key, minutes: Math.max(a.week.minutes, b.week.minutes), goal: newer ? b.week.goal : a.week.goal };

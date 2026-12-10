@@ -200,7 +200,7 @@ function LessonRun({ state, id, onRestart }: { state: AppState; id: string; onRe
 
       {stage === 'result' && outcome && (
         <div className={`card stack ${outcome === 'solid' ? 'brand' : outcome === 'cracked' ? 'amber' : 'flag'}`}>
-          {outcome === 'solid' && <><h2>Solid! {concept.name} is yours.</h2><p className="muted">Its hex is solid on your map. It will come back in a mixed review in 3 days so it stays that way.</p></>}
+          {outcome === 'solid' && <><h2>Solid! {concept.name} is yours.</h2><p className="muted">It now shows as solid on your map. It will come back in a mixed review in 3 days so it stays that way.</p></>}
           {outcome === 'cracked' && <><h2>Nearly there: cracked, not solid yet.</h2><p className="muted">You got most of it, but not all with confidence. It comes back tomorrow in your weekly checkup.</p></>}
           {outcome === 'failed' && <><h2>Let’s find the root cause.</h2><p className="muted">When a concept won’t stick, the problem is usually underneath it. A few quick questions on the ideas this one is built on will find it.</p></>}
           <p className="small muted">{answers.filter((a) => a.correct).length} of {answers.length} correct · {answers.filter((a) => a.conf === 'sure').length} answered “Sure”</p>

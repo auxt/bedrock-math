@@ -1,4 +1,4 @@
-// Short names for the map hexes. Use \n for a second line; keep each line to about 11 characters.
+// Short names for the map tiles. Use \n for a second line; keep each line to about 11 characters.
 export const SHORT: Record<string, string> = {
   pv: 'Place\nvalue', dec: 'Comparing\ndecimals', mult: 'Times\ntables', eq0: 'Equals\nsign',
   neg: 'Negative\nnumbers', multdec: '× by less\nthan 1', frac: 'Fractions', equiv: 'Equivalent\nfractions', expr: 'Letters as\nnumbers', area: 'Area', mean: 'Averages',

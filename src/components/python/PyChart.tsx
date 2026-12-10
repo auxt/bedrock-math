@@ -51,7 +51,8 @@ export function PyChart({ spec, index = 0 }: { spec: ChartSpec; index?: number }
   const bars = spec.series.filter((s) => s.kind === 'bar');
   const xy = spec.series.filter((s) => s.kind !== 'bar');
   const PW = W - L - R, PH = H - T - B;
-  const allY = spec.series.flatMap((s) => s.y);
+  const marks = spec.marks ?? [];
+  const allY = [...spec.series.flatMap((s) => s.y), ...marks.map((m) => m.y)];
   let ylo = Math.min(...allY), yhi = Math.max(...allY);
   if (bars.length) { ylo = Math.min(0, ylo); yhi = Math.max(0, yhi); }
   const ys = nice(ylo, yhi, H < 280 ? 4 : 5);
@@ -74,15 +75,24 @@ export function PyChart({ spec, index = 0 }: { spec: ChartSpec; index?: number }
     }))}</g>;
     xAxis = <g>{cats.map((c, i) => i % step === 0 && <text key={i} x={L + i * band + band / 2} y={T + PH + 18} textAnchor="middle" style={{ fill: 'var(--ink-2)', fontSize: 12 }}>{c.length > 10 ? c.slice(0, 9) + '…' : c}</text>)}</g>;
   } else {
-    const allX = xy.flatMap((s) => s.x ?? []);
+    const allX = [...xy.flatMap((s) => s.x ?? []), ...marks.map((m) => m.x)];
     const xs = nice(Math.min(...allX), Math.max(...allX), W < 480 ? 4 : 6);
     const X = (v: number) => L + ((v - xs.lo) / (xs.hi - xs.lo)) * PW;
     body = <g clipPath={`url(#${titleId}-clip)`}>{xy.map((s: ChartSeries) => {
       const c = COLOURS[spec.series.indexOf(s) % COLOURS.length];
       const pts = (s.x ?? []).map((x, i) => [X(x), Y(s.y[i])] as const);
       if (s.kind === 'scatter') return <g key={spec.series.indexOf(s)}>{pts.map(([a, b], i) => <circle key={i} cx={a} cy={b} r={pts.length > 300 ? 2 : 3.5} style={{ fill: c, fillOpacity: 0.85 }} />)}</g>;
-      return <path key={spec.series.indexOf(s)} d={pts.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join(' ')} style={{ fill: 'none', stroke: c, strokeWidth: 2.5, strokeLinejoin: 'round', strokeLinecap: 'round' }} />;
-    })}</g>;
+      return <path key={spec.series.indexOf(s)} d={pts.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join(' ')} style={{ fill: 'none', stroke: c, strokeWidth: 2.5, strokeLinejoin: 'round', strokeLinecap: 'round', strokeDasharray: s.dashed ? '7 6' : undefined }} />;
+    })}
+      {marks.map((m, i) => {
+        const cx = X(m.x), cy = Y(m.y);
+        const right = cx < L + PW * 0.72;
+        return <g key={`m${i}`}>
+          <circle cx={cx} cy={cy} r={5} style={{ fill: 'var(--ink)', stroke: 'var(--surface)', strokeWidth: 2 }} />
+          <text x={cx + (right ? 9 : -9)} y={cy - 9} textAnchor={right ? 'start' : 'end'} style={{ fill: 'var(--ink)', fontSize: 13, fontWeight: 700, paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 4, strokeLinejoin: 'round' }}>{m.label}</text>
+        </g>;
+      })}
+    </g>;
     xAxis = <g>
       {xs.ticks.map((t) => <g key={t}>
         <line x1={X(t)} x2={X(t)} y1={T} y2={T + PH} style={{ stroke: 'var(--grid)', strokeWidth: 1 }} />
@@ -108,7 +118,7 @@ export function PyChart({ spec, index = 0 }: { spec: ChartSpec; index?: number }
         {spec.xlabel && <text x={L + PW / 2} y={H - 8} textAnchor="middle" style={{ fill: 'var(--ink)', fontSize: 13, fontWeight: 700 }}>{spec.xlabel}</text>}
         {spec.ylabel && <text transform={`translate(14 ${T + PH / 2}) rotate(-90)`} textAnchor="middle" style={{ fill: 'var(--ink)', fontSize: 13, fontWeight: 700 }}>{spec.ylabel}</text>}
       </svg>
-      {legend && <ul className="pychart-legend">{spec.series.map((s, i) => <li key={i}><span className={`key ${s.kind}`} style={{ background: COLOURS[i % COLOURS.length] }} />{s.label ?? `series ${i + 1}`}</li>)}</ul>}
+      {legend && <ul className="pychart-legend">{spec.series.map((s, i) => <li key={i}><span className={`key ${s.kind}${s.dashed ? ' dashed' : ''}`} style={s.dashed ? { borderColor: COLOURS[i % COLOURS.length] } : { background: COLOURS[i % COLOURS.length] }} />{s.label ?? `series ${i + 1}`}</li>)}</ul>}
     </figure>
   );
 }

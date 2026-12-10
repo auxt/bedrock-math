@@ -6,17 +6,18 @@ A foundations-first maths web app for learners from age 10 up. This prototype co
 
 - **Onboarding**: name, age band (Explorer 10–12, Climber 13–16, Studio 17+), interests for real-world contexts.
 - **Placement check**: adaptive search over the knowledge graph (up to 16 questions). Each answer gets a confidence tap; a confident wrong answer flags the misconception it reveals.
-- **Terrain map**: every concept is a hex (solid, cracked, flagged, ready, fog), with suggested next climbs. The picks always include the highest-tier concept that is ready to learn.
+- **Terrain map**: every concept is a labelled rectangle in its tier row and strand column (solid, cracked, flagged, ready, fog), with suggested next climbs. The picks always include the highest-tier concept that is ready to learn.
 - **Placing new concepts**: when concepts are added to the map, a short check (`#placement-new`) places only those, starting from what the learner already owns.
 - **Lesson loop** per concept: Explore (interactive) → worked example → faded step → two solo problems with a hint ladder → Mission (real-world problem plus a "why it matters to me" note) → 3-question mastery check.
 - **Interactives**: zoomable number line, recipe scaler, fraction bars (compare, equivalent, add), balance scale (equals sign, two-step equations), drone launch (linear graphs), derivative zoom (zoom in on a curve until it looks straight, then measure the slope) and Riemann sums (area under x² with 1–60 rectangles).
 - **Missions**: nine full missions with predict-first, sliders, a live chart, a reveal, a generalise question and a reflection: bike or bus (linear graphs), park shortcut (Pythagoras), doubling views (exponential growth), over the branch (quadratics), rare-card scanner (conditional probability), biggest pen (differentiation), scooter ride (integration), cooling cocoa (differential equations) and spring (oscillations).
-- **Degree tracks (Tier 7)**: Newton's method, Taylor series, partial derivatives, oscillations, eigenvalues, constrained optimisation, dot and cross product, normal distribution, linear regression. Pick Physics, Economics, Engineering or all; off-track hexes dim and stay out of suggestions.
+- **Degree tracks (Tier 7)**: Newton's method, Taylor series, partial derivatives, oscillations, eigenvalues, constrained optimisation, dot and cross product, normal distribution, linear regression. Pick Physics, Economics, Engineering or all; off-track tiles dim and stay out of suggestions.
 - **AI hint tutor** (off by default, set up by a grown-up in Me, optional PIN): Claude through claude.ai (no key, when opened on claude.ai), the Claude API with your own key, or Ollama on your own computer. It sees the question and what is typed, never the learner's name. While the learner is still working, every reply is checked before it is shown: give-aways are rejected and "a × b = c" sums are recomputed; one retry with the checker's note, then the app's own hint. Questions asked appear in the parent view and report.
 - **Moving between devices**: profile file (.json, everything), compressed progress code (copy or QR code, about 400 characters), "copy profile text", share sheet where supported; import by file, drag and drop, paste or QR photo, with a preview, merge (newest result per concept wins) or replace, and undo. Optional sync through the claude.ai account (private per person). Reports: printable report / PDF, web page, progress CSV, activity CSV, Markdown summary.
 - **Offline app**: `dist/bedrock-math-offline.html` (or "Download the offline app" in Me) is the whole app in one file, for Ollama and API-key use.
 - **Topic tabs**: every concept has Overview (the Learn page), Lectures (4 per topic, with step-by-step worked examples, diagrams and check questions), Real life (4 detailed scenarios from different fields) and Python (3 runnable examples). Routes: `#explain-<id>`, `#explain-<id>/lectures/<n>`, `#explain-<id>/real-life`, `#explain-<id>/python`.
 - **Python course** (`#python`, `#python/<lesson-id>`): 18 units and 60 lessons from Hello World to modelling in physics, engineering and economics; 130 exercises checked by comparing printed output. Progress is `pythonDone` in the state (lesson ids, and `<lesson-id>/<n>` for exercises), included in profile files and merges.
+- **Classes** (`#classes`, `#classes/<class>`, `#class/<lesson-id>`): Calculus, Matrix algebra and Economic models, built up from the basics. Lessons are made of blocks (paragraphs, notes, definition/theorem/rule/method/model boxes, step-by-step worked examples, checks, diagrams, charts from precomputed points with labelled marks, matrices with an optional augmented bar, runnable Python), then practice problems with worked answers and checked Python exercises. Progress is `classDone` in the state (lesson ids, and `<lesson-id>/<n>` for exercises), included in profile files, progress codes and merges. Money is allowed in Economic models only.
 - **Root-cause tracer**: a failed check probes prerequisites, deepest first, until it finds the broken one.
 - **Weekly checkup**: spaced, interleaved review; intervals grow with confident correct answers.
 - **Parent view** and a **Me** page (age band, weekly goal, progress code to move devices, reset).
@@ -50,7 +51,7 @@ npm run artifact   # also writes dist/bedrock-math.html (page to publish) and di
 | `src/engine/device.ts` | Device-only settings |
 | `src/data/items-track.ts` | Generators for the Tier 7 degree-track concepts |
 | `src/components/missions/` | Mission framework and the eight newer missions |
-| `src/components/` | Question (confidence tap, interpretive feedback, hint ladder), HexMap, interactives, Mission |
+| `src/components/` | Question (confidence tap, interpretive feedback, hint ladder), TerrainMap, interactives, Mission |
 | `src/screens/` | Onboarding, Home, Placement, Lesson, Review, Parent, Me |
 | `src/data/deep/` | Per concept: lecture series, real-life scenarios and Python examples (`TopicDeep`, one batch file per few concepts) |
 | `src/data/course/` | The Python course, from Hello World to modelling (units in four parts) |
@@ -58,6 +59,8 @@ npm run artifact   # also writes dist/bedrock-math.html (page to publish) and di
 | `src/engine/python.ts` | Python runtime: Pyodide in a module worker, runs, Stop and time limit, charts, `window.__bedrockPy` test hook |
 | `src/components/python/` | Python window (editor, Run/Stop/Reset, Input box, output, errors, expected-output check) and charts |
 | `src/components/deep/` | Topic tabs: Lectures, Real life, Python |
+| `src/data/classes/` | The classes: `types.ts` (format), one file per part (`calculus-1` … `econ-6`), `index.ts` puts them together |
+| `src/screens/Classes.tsx` | Classes home, class page and lesson page (boxes, charts, matrices, practice, exercises) |
 
 ## Adding a concept
 
@@ -86,8 +89,8 @@ Python runs in the browser with [Pyodide](https://pyodide.org) 314.0.7 (CPython 
 ## Writing lectures, scenarios and Python
 
 - Formats: `src/data/deep/types.ts` (lectures, scenarios, Python examples per topic) and `src/data/course/types.ts` (course units, lessons, exercises). Text uses `**bold**` and backticks; maths is written in Unicode, never LaTeX.
-- House rules: UK spelling; nothing commercial anywhere (no money, prices, shopping, wages, budgets and so on: economics uses production, hours, resources and population); families first.
-- `npm run check:content` checks structure, length, spelling and banned words, then runs every snippet with python3 (standard library, numpy and `src/py/bedrock.py`, after `src/py/prelude.py`) and compares what it prints with the stored output. `npm run check:content -- deep 3` or `-- course B` checks one file. Store outputs by running the code, never by hand.
+- House rules: UK spelling; nothing commercial outside the Economic models class (no money, prices, shopping, wages, budgets and so on: economics on the topic pages and in the Python course uses production, hours, resources and population); families first.
+- `npm run check:content` checks structure, length, spelling and banned words, then runs every snippet with python3 (standard library, numpy and `src/py/bedrock.py`, after `src/py/prelude.py`) and compares what it prints with the stored output. `npm run check:content -- deep 3` or `-- course B` checks one file. `npm run check:classes` does the same for the classes (`npm run check:classes -- econ-2` checks one part); it also checks lesson structure (at least three code blocks, two worked examples, a box, a check, 2–4 practice problems and 2–3 exercises) and that money words stay out of Calculus and Matrix algebra. Store outputs by running the code, never by hand.
 - Code must also print the same in the browser: avoid printing values that can differ in the last digit between platforms (round them), turn `-0.0` into `0.0`, and test a matrix's determinant before `np.linalg.solve` (in-browser numpy returns `nan` for a singular matrix instead of raising an error).
 
 ## Ollama

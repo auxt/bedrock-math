@@ -7,7 +7,7 @@ Find the gaps, fix them, then climb.</p>
 
 <p align="center"><a href="https://auxt.github.io/bedrock-math/"><strong>Open the app</strong></a> · works offline · installs on iPad, Android and computers · no accounts, ads or tracking</p>
 
-![The terrain map: every concept is a labelled hex, from bedrock at the bottom to degree-level topics at the top](media/screenshots/map.png)
+![The terrain map: every concept is a labelled tile in tier rows, from bedrock at the bottom to degree-level topics at the top](media/screenshots/map.png)
 
 ## What it is
 
@@ -19,7 +19,8 @@ Most maths trouble comes from a crack lower down: a shaky idea about decimals or
 - **Real-life examples, worked in detail.** Four situations per topic, each from a different field (sport, nature, cooking, music, science, physics, engineering, economics and more), worked through with real numbers, then what it shows and what goes wrong with the classic mistake.
 - **A Python window on every topic.** Three runnable examples per topic show how to put the idea into Python, with charts. Real Python runs inside the app, offline.
 - **A whole Python course.** From `print("Hello World!")` to mathematical modelling in physics, engineering and economics: 18 units, 60 lessons and 130 exercises that check your program's output.
-- **A terrain map of 44 concepts.** Bedrock (place value, the equals sign) at the bottom; GCSE, A-level, university year 1 and degree-track topics above. Every hex is labelled with its topic and shows whether it is *solid*, *cracked* (right but unsure), *flagged* (a misconception) or *ready to learn*. Tap one to read its explanation or start its lesson.
+- **University-style classes.** Calculus, Matrix algebra and Economic models, each built up from the basics: definitions and theorems, worked examples, practice by hand and runnable Python in every lesson. Economic models goes from supply and demand through the Keynesian cross and **IS-LM** to AD-AS, the open economy, dynamics, growth and New Keynesian models.
+- **A terrain map of 44 concepts.** Bedrock (place value, the equals sign) at the bottom; GCSE, A-level, university year 1 and degree-track topics above. Every topic is a labelled rectangle in its tier row that shows whether it is *solid*, *cracked* (right but unsure), *flagged* (a misconception) or *ready to learn*. Tap one to read its explanation or start its lesson.
 - **Lessons you do, not just watch.** Read the explanation, explore an interactive, follow a worked example, finish a half-done one, solve two on your own with a hint ladder, use it in a real situation, then a short mastery check. Jump to any step from the step bar.
 - **A root-cause tracer.** If a check fails, it probes the ideas underneath, deepest first, until it finds the one that's actually broken.
 - **Weekly checkup.** Spaced, mixed review so solid stays solid.
@@ -51,7 +52,7 @@ Every topic page has four tabs: **Overview** (the explanation page), **Lectures*
 
 ![Real-life examples for constrained optimisation: the rainwater tank that uses the least sheet, worked step by step](media/screenshots/real-life.png)
 
-There is no money anywhere in the app: economics is done through production, labour and machine hours, land, water, energy and population.
+Outside the Economic models class there is no money anywhere in the app: economics on the topic pages and in the Python course is done through production, labour and machine hours, land, water, energy and population.
 
 ## Learn Python
 
@@ -66,6 +67,24 @@ The **Python** tab is a course from the very first line of code to the models sc
 | Modelling | 13 Solving equations and integrating · 14 Linear algebra · 15 Physics models (air resistance, damped springs, pendulums, orbits) · 16 Engineering models (RC circuits, cooling, heater control, trusses, sensor smoothing) · 17 Economics models (production, sharing a fixed resource, growth with machines, input–output, fish stocks) · 18 Capstone projects |
 
 Python is the real thing (CPython 3.14 with NumPy, through [Pyodide](https://pyodide.org)), running on the device. The runtime ships with the app, so after the first run it works without internet. A run that goes on too long can be stopped, and charts are drawn with a small helper (`from bedrock import plot, show`).
+
+## Classes
+
+The **Classes** tab has three university-style courses that start from the basics and go a long way up. Each lesson builds the idea step by step: intuition first, then definitions and theorems in clear boxes, worked examples you reveal one step at a time, diagrams and matrices, check-yourself questions, runnable Python that mirrors the maths, problems to do by hand with worked answers, and Python exercises that check your output.
+
+There are 78 lessons in all (Calculus 25, Matrix algebra 19, Economic models 34), with 722 runnable Python examples and exercises. Calculus and Matrix algebra keep the app's no-money rule; Economic models is the one place that uses money, prices and interest rates.
+
+| Class | From the basics to |
+| --- | --- |
+| Calculus | Functions and limits · the derivative · rules of differentiation · using derivatives · integration · series and differential equations · calculus of several variables (gradients, Hessians, Lagrange multipliers, double integrals) |
+| Matrix algebra | Vectors · matrices and transformations · linear systems and Gaussian elimination · determinants and inverses · vector spaces and least squares · eigenvalues, diagonalisation, quadratic forms and systems of linear ODEs |
+| Economic models | Markets and elasticity · optimisation for firms and consumers · national income and the Keynesian cross · IS-LM · fiscal and monetary policy with comparative statics · AD-AS and the Phillips curve · the open economy (Mundell–Fleming) · dynamic models · growth (Solow, Ramsey) · New Keynesian and DSGE models · capstone projects |
+
+![A class lesson on fiscal policy in IS-LM: the IS curve shifts right and the economy moves along LM from E to E′, with the fixed-interest-rate outcome K for comparison](media/screenshots/classes.png)
+
+![A matrix algebra lesson: a linear system written as a coefficient matrix and an augmented matrix, then checked in Python](media/screenshots/classes-matrix.png)
+
+Economic models is the one place in Bedrock where money, prices, incomes and interest rates appear, because IS-LM and the models after it are built on them.
 
 ## The map
 
@@ -135,6 +154,7 @@ npm install
 npm run dev        # development server
 npm run site       # rebuilds the offline web app into docs/ (fetches the Python runtime the first time)
 npm run check:content   # checks every lecture, scenario and Python snippet (needs python3 with numpy)
+npm run check:classes   # checks every class lesson and runs its code and exercises
 ```
 
 GitHub Pages serves the `docs/` folder from `main` (Settings → Pages → Deploy from a branch → `main` / `docs`). After changing the source, run `npm run site` and commit `docs/` to update the live app. `npm run pwa` builds the same app into `dist-pwa/` for hosting anywhere else.
@@ -148,18 +168,19 @@ Developer notes (code map, how to add a concept, the tutor, Ollama setup): [DEVE
 | `src/data/` | The knowledge graph, misconception library, question generators and the explanation pages (`src/data/lessons/`) |
 | `src/data/deep/` | Lecture series, real-life examples and Python examples for every topic |
 | `src/data/course/` | The Python course, from Hello World to modelling |
+| `src/data/classes/` | The classes: Calculus, Matrix algebra and Economic models |
 | `src/py/` | The `bedrock` chart helper and the start-up code for Python windows |
 | `src/engine/` | Placement, mastery and review, state and merging, transfer formats, the AI tutor, sync, the Python runtime |
 | `src/components/` | Questions, the map, interactives, missions, tutor panel, transfer panel, Python window and charts, topic tabs |
-| `src/screens/` | Onboarding, map, placement, lesson, topics, Python course, checkup, parent view, Me, report |
+| `src/screens/` | Onboarding, map, placement, lesson, topics, classes, Python course, checkup, parent view, Me, report |
 | `docs/` | The built web app that GitHub Pages serves, with the Python runtime in `docs/pyodide/` (generated by `npm run site`) |
 | `pwa/` | App icons and the README for standalone hosting |
 | `media/` | Screenshots for this README |
-| `scripts/` | Build scripts for the offline web app and single-file versions, fetching the Python runtime, and the content checker |
+| `scripts/` | Build scripts for the offline web app and single-file versions, fetching the Python runtime, and the content checkers |
 
 ## Status
 
-A working prototype, made for families first. Next on the list: a teacher view, deeper degree tracks (Laplace and Fourier transforms, vector calculus, statistics), and checking the placement check against an external benchmark.
+A working prototype, made for families first. Next on the list: a computer science stream from the basics up, a teacher view, deeper degree tracks (Laplace and Fourier transforms, vector calculus, statistics), and checking the placement check against an external benchmark.
 
 ## Licence
 
