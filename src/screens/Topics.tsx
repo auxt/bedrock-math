@@ -3,6 +3,7 @@ import { BY_ID, CONCEPTS, STRAND_LABEL } from '../data/concepts';
 import { LESSONS } from '../data/lessons';
 import { BackIcon } from '../components/Icons';
 import { LearnCard } from '../components/learn/LearnCard';
+import { ClassLinks, classLinkGroups } from '../components/ClassLinks';
 import { Lectures, PythonTab, RealLife } from '../components/deep/DeepViews';
 import { DEEP, type TopicDeep } from '../data/deep';
 import { offTrack, statusOf, STATUS_WORD, TRACK_LABEL } from '../engine/graph';
@@ -27,7 +28,7 @@ export function Topics({ state }: { state: AppState }) {
     <div className="container">
       <div className="stack" style={{ gap: 6 }}>
         <h1>Learn</h1>
-        <p className="muted">Every concept explained in plain words, with a picture and a worked example, then a lecture series, real-life examples and Python to try. Read any of them, any time; nothing here counts as a test.</p>
+        <p className="muted">Every concept explained in plain words, with a picture and a worked example, then a lecture series, real-life examples and Python to try (computing topics lead into the Computer science class instead). Read any of them, any time; nothing here counts as a test.</p>
         <p className="small"><a href="#python">New to coding? The Python course</a> goes from <code className="py-inline">print("Hello World!")</code> to modelling in physics, engineering and economics.</p>
       </div>
       <label className="field" htmlFor="topic-search" style={{ maxWidth: 420 }}>Find a topic
@@ -48,6 +49,7 @@ export function Topics({ state }: { state: AppState }) {
                     <span className="small muted">{STRAND_LABEL[c.strand]}{c.tracks ? ` · ${c.tracks.map((x) => TRACK_LABEL[x]).join(', ')}` : ''}</span>
                     <span className="name">{c.name}</span>
                     {DEEP[c.id] && <span className="small muted has">{hasLine(DEEP[c.id])}</span>}
+                    {!DEEP[c.id] && classLinkGroups(c.id).map((g) => <span key={g.courseTitle} className="small muted has">{g.courseTitle} class · {g.lessons.length} lesson{g.lessons.length === 1 ? '' : 's'}</span>)}
                     {st ? <span className={PILL[st]} style={{ alignSelf: 'flex-start' }}>{STATUS_WORD[st]}</span> : <span className="small muted">Not placed yet</span>}
                   </a>
                 );
@@ -89,6 +91,7 @@ export function Explain({ state, id, tab = 'overview', sub }: { state: AppState;
         </nav>
       )}
       {show === 'overview' && <LearnCard id={id} band={band} onStart={() => { location.hash = deep?.lectures.length ? `explain-${id}/lectures` : `learn-${id}`; }} startLabel={deep?.lectures.length ? 'Next: the lecture series' : 'Start the lesson'} />}
+      {show === 'overview' && <ClassLinks id={id} />}
       {show === 'lectures' && deep && <Lectures id={id} name={c.name} deep={deep} at={(Number(sub) || 1) - 1} />}
       {show === 'real-life' && deep && <RealLife id={id} deep={deep} />}
       {show === 'python' && deep && <PythonTab deep={deep} />}
@@ -96,18 +99,24 @@ export function Explain({ state, id, tab = 'overview', sub }: { state: AppState;
   );
 }
 
-/** Links from a lesson's Learn step to the topic's deeper pages. */
+/** Links from a lesson's Learn step to the topic's deeper pages and, where there is one, the matching class lessons. */
 export function DeepLinks({ id }: { id: string }) {
   const d = DEEP[id];
-  if (!d) return null;
+  const cls = classLinkGroups(id).length > 0;
+  if (!d && !cls) return null;
   return (
-    <nav className="card stack deep-links-card" aria-label="Go deeper">
-      <h3>Go deeper</h3>
-      <div className="deep-links">
-        {d.lectures.length > 0 && <a className="btn" href={`#explain-${id}/lectures`}>Lecture series ({d.lectures.length})</a>}
-        {d.scenarios.length > 0 && <a className="btn" href={`#explain-${id}/real-life`}>Real-life examples ({d.scenarios.length})</a>}
-        {d.python.examples.length > 0 && <a className="btn" href={`#explain-${id}/python`}>Try it in Python</a>}
-      </div>
-    </nav>
+    <>
+      {d && (
+        <nav className="card stack deep-links-card" aria-label="Go deeper">
+          <h3>Go deeper</h3>
+          <div className="deep-links">
+            {d.lectures.length > 0 && <a className="btn" href={`#explain-${id}/lectures`}>Lecture series ({d.lectures.length})</a>}
+            {d.scenarios.length > 0 && <a className="btn" href={`#explain-${id}/real-life`}>Real-life examples ({d.scenarios.length})</a>}
+            {d.python.examples.length > 0 && <a className="btn" href={`#explain-${id}/python`}>Try it in Python</a>}
+          </div>
+        </nav>
+      )}
+      {cls && <ClassLinks id={id} />}
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fmt } from '../data/items';
+import { GATE_NAMES, GATE_RULE, GateWithWires, gateOut, gateRows, IN_Y, OUT_X, type GateName } from './learn/Gates';
 
 type Done = { onDone: () => void; onPredict?: () => void };
 
@@ -523,6 +524,217 @@ export function RiemannSum({ onDone, onPredict }: Done) {
             </div>
           )}
           <button type="button" className={`btn ${revealed ? 'primary' : ''}`} onClick={onDone}>{revealed ? 'On to practice' : 'Skip to practice'}</button>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* ---------- Bit switches (binary) ---------- */
+const PLACES = [128, 64, 32, 16, 8, 4, 2, 1];
+const BIT_TASKS: { goal: number; title: string; ask: string; answer: number; explain: string }[] = [
+  { goal: 13, title: 'Make 13', ask: 'Predict first: how many switches will be on when the total is 13?', answer: 3, explain: '13 = 8 + 4 + 1, so three switches are on: 0000 1101. Start from the biggest place that fits and work down.' },
+  { goal: 200, title: 'Make 200', ask: 'Predict first: what is the biggest place value you will need for 200?', answer: 128, explain: '200 = 128 + 64 + 8, so 1100 1000. 128 fits into 200, leaving 72; 64 fits, leaving 8; then 8.' },
+  { goal: 255, title: 'The biggest number', ask: 'Predict first: what is the biggest number 8 bits can hold?', answer: 255, explain: 'All eight switches on: 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255, which is 2⁸ − 1. With 0 as well, 8 bits can show 256 different values.' }
+];
+const nibbles = (v: number) => { const s = v.toString(2).padStart(8, '0'); return `${s.slice(0, 4)} ${s.slice(4)}`; };
+
+export function BitSwitches({ onDone, onPredict }: Done) {
+  const [i, setI] = useState(0);
+  const [value, setValue] = useState(0);
+  const [pred, setPred] = useState('');
+  const [locked, setLocked] = useState(false);
+  const t = BIT_TASKS[i];
+  const solved = locked && value === t.goal;
+  const last = i === BIT_TASKS.length - 1;
+  const allDone = solved && last;
+  const on = PLACES.filter((p) => value & p);
+  const pn = parseFloat(pred);
+  const flip = (p: number) => setValue((v) => v ^ p);
+  return (
+    <Frame title="Flip the bits" sub="Each switch is one bit. A switch that is on adds its place value; the places double from right to left.">
+      <div className="two">
+        <div className="card stack">
+          <p className="prompt">{t.title}</p>
+          <div className="bits-row" role="group" aria-label="Eight bit switches, place values 128 down to 1">
+            {PLACES.map((p) => (
+              <div key={p} className="bit-col">
+                <span className="small muted num">{p}</span>
+                <button type="button" role="switch" className="bitswitch num" data-bit={p} aria-checked={(value & p) !== 0} aria-label={`${p}s bit`} disabled={!locked || solved} onClick={() => flip(p)}>{value & p ? 1 : 0}</button>
+              </div>
+            ))}
+          </div>
+          <div className="bits-total" role="status" aria-live="polite">
+            <span className="num muted">{nibbles(value)}</span>
+            <strong className="num">{on.length > 1 ? `${on.join(' + ')} = ` : ''}<span data-testid="bits-value">{value}</span></strong>
+          </div>
+          {!locked && <p className="small muted">Lock in a prediction first; then the switches unlock.</p>}
+          {locked && !solved && (
+            <p className="small muted">{value < t.goal ? `${value} is too small: switch on a bigger place that still fits.` : `${value} is too big: switch one off.`}</p>
+          )}
+          {locked && <div className="row"><button type="button" className="btn ghost" disabled={solved || value === 0} onClick={() => setValue(0)}>All off</button></div>}
+        </div>
+        <div className="stack">
+          <div className="card amber stack" style={{ padding: 14 }}>
+            <label className="field" htmlFor="bits-pred">{t.ask}</label>
+            <div className="row">
+              <input id="bits-pred" type="number" inputMode="numeric" value={pred} disabled={locked} onChange={(e) => setPred(e.target.value)} style={{ width: 100 }} />
+              <button type="button" className="btn dark grow" disabled={locked} onClick={() => { setLocked(true); onPredict?.(); }}>Lock in and start flipping</button>
+            </div>
+          </div>
+          {solved && (
+            <div className="feedback good" role="status">
+              <strong>{t.goal} = {nibbles(t.goal)}.</strong> {t.explain}
+              {!Number.isNaN(pn) && <p style={{ marginTop: 6, fontWeight: 700, color: 'var(--amber-text)' }}>{pn === t.answer ? `Your prediction (${fmt(pn)}) was spot on.` : `You predicted ${fmt(pn)}; the answer is ${t.answer}.`}</p>}
+            </div>
+          )}
+          {solved && !last && <button type="button" className="btn primary" onClick={() => { setI(i + 1); setValue(0); setPred(''); setLocked(false); }}>Next challenge</button>}
+          <button type="button" className={`btn ${allDone ? 'primary' : 'ghost'}`} onClick={onDone}>{allDone ? 'On to practice' : 'Skip to practice'}</button>
+          <p className="small muted">Challenge {i + 1} of {BIT_TASKS.length}</p>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* ---------- Logic gates (truth tables, prediction, mystery box) ---------- */
+type GateTask =
+  | { kind: 'fill'; gate: GateName; title: string; text: string }
+  | { kind: 'predict'; answer: GateName; title: string; ask: string }
+  | { kind: 'mystery'; secret: GateName; title: string };
+const GATE_TASKS: Record<'logic' | 'circuits', GateTask[]> = {
+  logic: [
+    { kind: 'fill', gate: 'AND', title: 'Fill in the AND table', text: 'Pick AND, then switch A and B to try all four combinations. Each one you try fills a row of the truth table.' },
+    { kind: 'predict', answer: 'XOR', title: 'Exactly one', ask: 'Predict: which gate is on only when exactly one input is on?' },
+    { kind: 'predict', answer: 'NAND', title: 'Off only when both are on', ask: 'Predict: which gate is off only when both inputs are on?' }
+  ],
+  circuits: [
+    { kind: 'predict', answer: 'XOR', title: 'Exactly one', ask: 'Predict: which gate is on only when exactly one input is on?' },
+    { kind: 'mystery', secret: 'NOR', title: 'Mystery box 1' },
+    { kind: 'mystery', secret: 'NAND', title: 'Mystery box 2' }
+  ]
+};
+
+export function LogicGates({ mode, onDone, onPredict }: Done & { mode: 'logic' | 'circuits' }) {
+  const tasks = GATE_TASKS[mode];
+  const [i, setI] = useState(0);
+  const [gate, setGate] = useState<GateName>('AND');
+  const [a, setA] = useState(0);
+  const [b, setB] = useState(0);
+  const [tried, setTried] = useState<Record<string, string[]>>({});
+  const [pick, setPick] = useState<GateName | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [wrong, setWrong] = useState<GateName | null>(null);
+  const [right, setRight] = useState(false);
+  const t = tasks[i];
+  const mystery = t.kind === 'mystery';
+  const shown: GateName = mystery ? t.secret : gate;
+  const tableKey = mystery ? `mystery-${i}` : gate;
+  const single = !mystery && gate === 'NOT';
+  const bIn = single ? 0 : b;
+  const q = gateOut(shown, a, bIn);
+  const rowKey = `${a}${bIn}`;
+  useEffect(() => {
+    setTried((tr) => (tr[tableKey]?.includes(rowKey) ? tr : { ...tr, [tableKey]: [...(tr[tableKey] ?? []), rowKey] }));
+  }, [tableKey, rowKey]);
+  const full = (key: string, g: GateName) => gateRows(g).every(([x, y]) => tried[key]?.includes(`${x}${y}`));
+  const done = t.kind === 'fill' ? full(t.gate, t.gate) : t.kind === 'predict' ? locked && full(t.answer, t.answer) : right;
+  const last = i === tasks.length - 1;
+  const allDone = done && last;
+  const next = () => { setI(i + 1); setPick(null); setLocked(false); setWrong(null); setRight(false); setA(0); setB(0); };
+  const rows = gateRows(shown);
+  const seen = tried[tableKey] ?? [];
+  return (
+    <Frame title={mode === 'logic' ? 'Switch the inputs, watch the lamp' : 'Gates and mystery boxes'} sub="Each gate turns its inputs (on = 1, off = 0) into one output. A truth table lists the output for every combination of inputs.">
+      <div className="two">
+        <div className="card stack">
+          <p className="prompt">{t.title}</p>
+          <svg viewBox="0 0 340 120" width="100%" role="img" aria-label={`${mystery ? 'Mystery gate' : `${gate} gate`} with A ${a}${single ? '' : `, B ${b}`}: the lamp is ${q ? 'on' : 'off'}`} style={{ maxWidth: 460 }}>
+            <g transform="translate(128 30)">
+              <GateWithWires gate={shown} a={a} b={bIn} q={q} lead={64} mystery={mystery} />
+              {(mystery ? [12, 36] : IN_Y(gate)).map((y, k) => <text key={k} x={-72} y={y + 5} textAnchor="end" style={{ fill: 'var(--ink)', fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700 }}>{k ? `B = ${b}` : `A = ${a}`}</text>)}
+              {!mystery && <text x={OUT_X[gate] / 2} y={70} textAnchor="middle" style={{ fill: 'var(--brand-text)', fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 700 }}>{gate}</text>}
+              <g transform={`translate(${(mystery ? 60 : OUT_X[gate]) + 64 + 14} 24)`}>
+                {q === 1 && <circle r={24} style={{ fill: 'color-mix(in srgb, var(--amber) 35%, transparent)' }} />}
+                <circle r={15} style={{ fill: q ? 'var(--amber)' : 'var(--fog)', stroke: 'var(--ink)', strokeWidth: 2 }} />
+                <text y={44} textAnchor="middle" style={{ fill: q ? 'var(--amber-text)' : 'var(--ink-2)', fontSize: 13, fontWeight: 700 }}>{q ? 'ON' : 'OFF'}</text>
+              </g>
+            </g>
+          </svg>
+          <div className="row" role="group" aria-label="Inputs">
+            <button type="button" role="switch" className="chip" data-input="A" aria-checked={a === 1} aria-pressed={a === 1} onClick={() => setA(a ? 0 : 1)}>A is {a ? 'on (1)' : 'off (0)'}</button>
+            {!single && <button type="button" role="switch" className="chip" data-input="B" aria-checked={b === 1} aria-pressed={b === 1} onClick={() => setB(b ? 0 : 1)}>B is {b ? 'on (1)' : 'off (0)'}</button>}
+          </div>
+          {!mystery && (
+            <div className="stack" style={{ gap: 6 }}>
+              <strong id="gate-pick" className="small">Gate</strong>
+              <div className="row" role="group" aria-labelledby="gate-pick" style={{ gap: 8 }}>
+                {GATE_NAMES.map((g) => <button key={g} type="button" className="chip" data-gate={g} aria-pressed={gate === g} onClick={() => setGate(g)}>{g}</button>)}
+              </div>
+              <p className="small muted">{gate}: {GATE_RULE[gate]}.</p>
+            </div>
+          )}
+        </div>
+        <div className="stack">
+          <div className="card stack" style={{ padding: 14 }}>
+            <strong className="small">{mystery ? 'Mystery box truth table' : `${gate} truth table`}</strong>
+            <table className="truth" aria-label={mystery ? 'Mystery box truth table' : `${gate} truth table`}>
+              <thead><tr><th scope="col">A</th>{!(rows.length === 2) && <th scope="col">B</th>}<th scope="col">Q</th></tr></thead>
+              <tbody>
+                {rows.map(([x, y]) => {
+                  const k = `${x}${y}`;
+                  const known = seen.includes(k);
+                  return (
+                    <tr key={k} className={k === rowKey ? 'now' : undefined}>
+                      <td className="num">{x}</td>{rows.length !== 2 && <td className="num">{y}</td>}
+                      <td className="num q" data-row={k}>{known ? gateOut(shown, x, y) : '?'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="small muted">{seen.length} of {rows.length} rows tried</p>
+          </div>
+          {t.kind === 'fill' && <p className="small">{t.text}</p>}
+          {t.kind === 'predict' && (
+            <div className="card amber stack" style={{ padding: 14 }}>
+              <strong id={`gp-${i}`}>{t.ask}</strong>
+              <div className="row" role="group" aria-labelledby={`gp-${i}`} style={{ gap: 8 }}>
+                {GATE_NAMES.map((g) => <button key={g} type="button" className="chip" data-guess={g} aria-pressed={pick === g} disabled={locked} onClick={() => setPick(g)}>{g}</button>)}
+              </div>
+              <button type="button" className="btn dark" disabled={locked} onClick={() => { setLocked(true); onPredict?.(); }}>{pick ? 'Lock in' : 'Not sure: show me'}</button>
+            </div>
+          )}
+          {t.kind === 'predict' && locked && (
+            <div className={`feedback ${done ? 'good' : 'crack'}`} role="status">
+              {done
+                ? <><strong>Checked: {t.answer} is {GATE_RULE[t.answer]}.</strong>{pick && <p style={{ marginTop: 6, fontWeight: 700, color: 'var(--amber-text)' }}>{pick === t.answer ? 'Your prediction was spot on.' : `You predicted ${pick}.`}</p>}</>
+                : <><strong>It is {t.answer}.</strong> Now check it: pick {t.answer} and try all {gateRows(t.answer).length} rows.</>}
+            </div>
+          )}
+          {mystery && (
+            <div className="card amber stack" style={{ padding: 14 }}>
+              <strong id={`gm-${i}`}>Switch A and B to test the box. Which gate is inside?</strong>
+              <div className="row" role="group" aria-labelledby={`gm-${i}`} style={{ gap: 8 }}>
+                {GATE_NAMES.filter((g) => g !== 'NOT').map((g) => <button key={g} type="button" className="chip" data-guess={g} aria-pressed={pick === g} disabled={right} onClick={() => { setPick(g); setWrong(null); }}>{g}</button>)}
+              </div>
+              <button type="button" className="btn dark" disabled={!pick || right} onClick={() => { onPredict?.(); if (pick === t.secret) setRight(true); else setWrong(pick); }}>Check my answer</button>
+            </div>
+          )}
+          {mystery && (right || wrong) && (
+            <div className={`feedback ${right ? 'good' : 'crack'}`} role="status">
+              {right
+                ? <><strong>Yes, it is {t.secret}:</strong> {GATE_RULE[t.secret]}.</>
+                : (() => {
+                    const clash = gateRows(t.secret).find(([x, y]) => gateOut(t.secret, x, y) !== gateOut(wrong!, x, y))!;
+                    const k = `${clash[0]}${clash[1]}`;
+                    return <><strong>Not {wrong}.</strong> {seen.includes(k) ? `Look at A = ${clash[0]}, B = ${clash[1]}: the box gave ${gateOut(t.secret, clash[0], clash[1])}, but ${wrong} gives ${gateOut(wrong!, clash[0], clash[1])}.` : `Try A = ${clash[0]}, B = ${clash[1]} and compare.`}</>;
+                  })()}
+            </div>
+          )}
+          {done && !last && <button type="button" className="btn primary" onClick={next}>Next challenge</button>}
+          <button type="button" className={`btn ${allDone ? 'primary' : 'ghost'}`} onClick={onDone}>{allDone ? 'On to practice' : 'Skip to practice'}</button>
+          <p className="small muted">Challenge {i + 1} of {tasks.length}</p>
         </div>
       </div>
     </Frame>

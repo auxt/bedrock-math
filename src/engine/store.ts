@@ -33,7 +33,7 @@ export function emptyState(): AppState {
 
 const BANDS: Band[] = ['explorer', 'climber', 'studio'];
 const INTERESTS: Interest[] = ['travel', 'sport', 'music', 'gaming', 'nature', 'food'];
-const TRACKS: TrackChoice[] = ['physics', 'economics', 'engineering', 'all'];
+const TRACKS: TrackChoice[] = ['physics', 'economics', 'engineering', 'computing', 'all'];
 const num = (x: unknown, d = 0) => (typeof x === 'number' && Number.isFinite(x) ? x : d);
 const str = (x: unknown, d = '') => (typeof x === 'string' ? x : d);
 const arr = <T,>(x: unknown): T[] => (Array.isArray(x) ? (x as T[]) : []);

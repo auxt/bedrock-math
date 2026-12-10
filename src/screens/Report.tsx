@@ -42,7 +42,7 @@ export function Report({ state }: { state: AppState }) {
       <div id="report-root" className="stack" style={{ gap: 16 }}>
         <div>
           <div className="eyebrow">Bedrock Math · progress report</div>
-          <h1 style={{ marginTop: 4 }}>{name}’s maths terrain</h1>
+          <h1 style={{ marginTop: 4 }}>{name}’s terrain: maths and computing</h1>
           <p className="small muted">{date}</p>
         </div>
         <div className="row" style={{ alignItems: 'stretch' }}>

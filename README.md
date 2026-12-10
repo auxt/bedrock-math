@@ -7,20 +7,20 @@ Find the gaps, fix them, then climb.</p>
 
 <p align="center"><a href="https://auxt.github.io/bedrock-math/"><strong>Open the app</strong></a> · works offline · installs on iPad, Android and computers · no accounts, ads or tracking</p>
 
-![The terrain map: every concept is a labelled tile in tier rows, from bedrock at the bottom to degree-level topics at the top](media/screenshots/map.png)
+![The terrain map: every concept is a labelled tile in tier rows, from bedrock at the bottom to degree-level topics at the top, with the Computing column on the right](media/screenshots/map.png)
 
 ## What it is
 
-Most maths trouble comes from a crack lower down: a shaky idea about decimals or fractions that makes everything built on it wobble. Bedrock finds those cracks first, fixes them, and then builds up, all the way to the maths used in first-year physics, economics and engineering.
+Most maths trouble comes from a crack lower down: a shaky idea about decimals or fractions that makes everything built on it wobble. Bedrock finds those cracks first, fixes them, and then builds up, all the way to the maths used in first-year physics, economics and engineering. A Computing column climbs alongside, from bits and logic gates to cryptography and neural networks.
 
 - **A placement check that builds your map.** About 15 minutes, no timer. After each answer you tap how sure you are: a confident wrong answer usually points to a specific misconception, and that gets flagged so it can be fixed.
-- **An explanation for every concept.** Before any questions, each topic gets a plain-words page: the big idea, a diagram, a worked example you step through, common mistakes, key words and where it's used. Pages can be read aloud, and you can ask the optional AI tutor about the idea. All 44 are in the **Learn** tab, like a textbook.
-- **A lecture series for every topic.** Four lectures per topic that build from the first intuition to the full idea, with worked examples you reveal step by step, diagrams and check-yourself questions: 176 lectures in all.
-- **Real-life examples, worked in detail.** Four situations per topic, each from a different field (sport, nature, cooking, music, science, physics, engineering, economics and more), worked through with real numbers, then what it shows and what goes wrong with the classic mistake.
-- **A Python window on every topic.** Three runnable examples per topic show how to put the idea into Python, with charts. Real Python runs inside the app, offline.
+- **An explanation for every concept.** Before any questions, each topic gets a plain-words page: the big idea, a diagram, a worked example you step through, common mistakes, key words and where it's used. Pages can be read aloud, and you can ask the optional AI tutor about the idea. All 60 are in the **Learn** tab, like a textbook.
+- **A lecture series for every maths topic.** Four lectures per topic that build from the first intuition to the full idea, with worked examples you reveal step by step, diagrams and check-yourself questions: 176 lectures in all.
+- **Real-life examples, worked in detail.** Four situations per maths topic, each from a different field (sport, nature, cooking, music, science, physics, engineering, economics and more), worked through with real numbers, then what it shows and what goes wrong with the classic mistake.
+- **A Python window on every maths topic.** Three runnable examples per topic show how to put the idea into Python, with charts. Real Python runs inside the app, offline.
 - **A whole Python course.** From `print("Hello World!")` to mathematical modelling in physics, engineering and economics: 18 units, 60 lessons and 130 exercises that check your program's output.
 - **University-style classes.** Calculus, Matrix algebra, Economic models and Computer science, each built up from the basics: definitions and theorems, worked examples, practice by hand and runnable Python in every lesson. Economic models goes from supply and demand through the Keynesian cross and **IS-LM** to AD-AS, the open economy, dynamics, growth and New Keynesian models. Computer science goes from bits and logic gates through hardware, software, algorithms and networks to cryptography, theory, machine learning and quantum computing.
-- **A terrain map of 44 concepts.** Bedrock (place value, the equals sign) at the bottom; GCSE, A-level, university year 1 and degree-track topics above. Every topic is a labelled rectangle in its tier row that shows whether it is *solid*, *cracked* (right but unsure), *flagged* (a misconception) or *ready to learn*. Tap one to read its explanation or start its lesson.
+- **A terrain map of 60 concepts.** Bedrock (place value, the equals sign) at the bottom; GCSE, A-level, university year 1 and degree-track topics above, in five maths strands and a Computing column. Every topic is a labelled rectangle in its tier row that shows whether it is *solid*, *cracked* (right but unsure), *flagged* (a misconception) or *ready to learn*. Tap one to read its explanation or start its lesson.
 - **Lessons you do, not just watch.** Read the explanation, explore an interactive, follow a worked example, finish a half-done one, solve two on your own with a hint ladder, use it in a real situation, then a short mastery check. Jump to any step from the step bar.
 - **A root-cause tracer.** If a check fails, it probes the ideas underneath, deepest first, until it finds the one that's actually broken.
 - **Weekly checkup.** Spaced, mixed review so solid stays solid.
@@ -31,7 +31,7 @@ Most maths trouble comes from a crack lower down: a shaky idea about decimals or
 | Step | What happens |
 | --- | --- |
 | **Learn** | The explanation page: big idea, diagram, step-by-step worked example, mistakes to avoid and key words. Read it yourself or have it read aloud. |
-| **Explore** | An interactive to play with first: zoom into a number line, balance a scale, launch a drone along a line, zoom in on a curve until it looks straight. Predict before you reveal. |
+| **Explore** | An interactive to play with first: zoom into a number line, balance a scale, launch a drone along a line, zoom in on a curve until it looks straight, flip the eight bits of a byte, switch the inputs of logic gates and find the gate in a mystery box. Predict before you reveal. |
 | **Practise** | A worked example, then a faded one, then two on your own. Wrong answers explain the mix-up they show. A four-step hint ladder (and an optional AI tutor) helps without giving it away. |
 | **Mission** | A real situation with sliders and a live graph: *bike or bus?*, *cut across the park?*, *over the branch?*, *can you trust the beep?*, *the biggest pen*, *when can I drink my cocoa?*, *bouncing on a spring*. Predict first, explore, then generalise. |
 | **Check** | Three fresh questions with a confidence tap. All right and sure: solid. |
@@ -97,9 +97,11 @@ Economic models is the one place in Bedrock where money, prices, incomes and int
 | 4 | Age 14–16 | Indices, quadratics, simultaneous equations, trigonometry |
 | 5 | A-level | Logarithms, differentiation, vectors, conditional probability |
 | 6 | University year 1 | Complex numbers, integration, differential equations, matrices |
-| 7 | Degree tracks | Newton's method, Taylor series, partial derivatives, oscillations, eigenvalues, constrained optimisation, normal distribution, regression |
+| 7 | Degree tracks | Newton's method, Taylor series, partial derivatives, oscillations, eigenvalues, constrained optimisation, normal distribution, regression, state machines, neural networks |
 
-Pick a degree track (Physics, Economics, Engineering or all) and the top row follows it.
+**Computing** runs up the right-hand side of the map in 16 tiles: bits and binary and algorithms at the bedrock; then logic, bytes and hex, logic gates, searching and sorting, binary arithmetic, codes and ciphers, how a CPU works, algorithm efficiency, error detection, hashing and passwords, public-key cryptography, and graphs and shortest paths; and at the top state machines and neural networks. Each one rests on the maths beneath it (binary arithmetic needs negative numbers, public-key cryptography needs indices, neural networks need differentiation and matrices), has the same Learn page, practice, mastery check and review as the maths tiles, and links to the matching lessons in the Computer science class. Maths tiles link to the Calculus and Matrix algebra classes where a lesson takes the topic further, and class lessons link back to their tiles. Learners who placed before the Computing column arrived get a short check that places just the new tiles.
+
+Pick a degree track (Physics, Economics, Engineering, Computing or all) and the top row follows it.
 
 ## Optional AI hint tutor
 

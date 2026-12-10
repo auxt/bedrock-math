@@ -1,9 +1,9 @@
-export type Strand = 'number' | 'rate' | 'algebra' | 'geometry' | 'data';
-export type ExploreKind = 'numberline' | 'fractionbars' | 'balance' | 'drone' | 'scaler' | 'zoom' | 'riemann' | 'none';
+export type Strand = 'number' | 'rate' | 'algebra' | 'geometry' | 'data' | 'computing';
+export type ExploreKind = 'numberline' | 'fractionbars' | 'balance' | 'drone' | 'scaler' | 'zoom' | 'riemann' | 'bits' | 'gates' | 'none';
 export type Band = 'explorer' | 'climber' | 'studio';
 export type Interest = 'travel' | 'sport' | 'music' | 'gaming' | 'nature' | 'food';
 export type Confidence = 'sure' | 'think' | 'guess';
-export type Track = 'physics' | 'economics' | 'engineering';
+export type Track = 'physics' | 'economics' | 'engineering' | 'computing';
 export type TrackChoice = Track | 'all';
 // Full interactive missions. bikebus lives in components/MissionBikeBus.tsx, the rest in components/missions/.
 export type MissionId = 'bikebus' | 'shortcut' | 'doubling' | 'arc' | 'detector' | 'pen' | 'scooter' | 'cocoa' | 'spring';
@@ -13,7 +13,7 @@ export interface Concept {
   name: string;
   strand: Strand;
   tier: number;
-  col: number; // column 0-9 on the terrain map (two per strand)
+  col: number; // column 0-11 on the terrain map (two per strand; Computing is 10-11)
   prereqs: string[];
   explore: ExploreKind;
   mission?: MissionId;

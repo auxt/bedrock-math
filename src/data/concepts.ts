@@ -1,7 +1,8 @@
 import type { Concept } from '../engine/types';
+import { CS_MISC } from './computing';
 
 // The prototype graph: 14 concepts across Tiers 0-3, three strands.
-// Columns: Number 0-1, Rate and change 2-3, Algebra 4-5, Geometry 6-7, Data 8-9.
+// Columns: Number 0-1, Rate and change 2-3, Algebra 4-5, Geometry 6-7, Data 8-9, Computing 10-11.
 export const CONCEPTS: Concept[] = [
   { id: 'pv', name: 'Place value and decimals', strand: 'number', tier: 0, col: 0, prereqs: [], explore: 'numberline',
     why: 'Race times, heights, rainfall and measurements all use decimal places.' },
@@ -83,35 +84,68 @@ export const CONCEPTS: Concept[] = [
     why: 'Computer graphics, game engines and solving many equations at once.' },
 
   // Tier 7 (degree tracks: physics, economics, engineering)
-  { id: 'newton', name: 'Newton’s method', strand: 'number', tier: 7, col: 0, prereqs: ['diff'], explore: 'none', tracks: ['engineering', 'physics'],
+  { id: 'newton', name: 'Newton’s method', strand: 'number', tier: 7, col: 0, prereqs: ['diff'], explore: 'none', tracks: ['engineering', 'physics', 'computing'],
     why: 'How calculators and simulations find answers no formula can give, by guessing and improving.' },
   { id: 'series', name: 'Taylor series', strand: 'number', tier: 7, col: 1, prereqs: ['diff', 'indices'], explore: 'none', tracks: ['physics', 'engineering'],
     why: 'Swapping a hard curve for a simple polynomial near one point: how a pendulum or a bridge is first modelled.' },
-  { id: 'partial', name: 'Partial derivatives', strand: 'rate', tier: 7, col: 2, prereqs: ['diff', 'funcs'], explore: 'none', tracks: ['physics', 'economics', 'engineering'],
+  { id: 'partial', name: 'Partial derivatives', strand: 'rate', tier: 7, col: 2, prereqs: ['diff', 'funcs'], explore: 'none', tracks: ['physics', 'economics', 'engineering', 'computing'],
     why: 'When something depends on several things at once, like crop yield on both water and sunlight.' },
   { id: 'shm', name: 'Second-order ODEs: oscillations', strand: 'rate', tier: 7, col: 3, prereqs: ['odes', 'complex'], explore: 'none', mission: 'spring', tracks: ['physics', 'engineering'],
     why: 'Springs, swings, guitar strings, car suspension and buildings swaying in the wind.' },
-  { id: 'eigen', name: 'Eigenvalues and eigenvectors', strand: 'algebra', tier: 7, col: 4, prereqs: ['matrices', 'quad'], explore: 'none', tracks: ['physics', 'engineering'],
+  { id: 'eigen', name: 'Eigenvalues and eigenvectors', strand: 'algebra', tier: 7, col: 4, prereqs: ['matrices', 'quad'], explore: 'none', tracks: ['physics', 'engineering', 'computing'],
     why: 'The directions a transformation only stretches: how bridges vibrate and how search engines rank pages.' },
   { id: 'lagrange', name: 'Constrained optimisation', strand: 'algebra', tier: 7, col: 5, prereqs: ['partial', 'simeq'], explore: 'none', tracks: ['economics', 'engineering'],
     why: 'Getting the most out of limited hours, materials or energy: the core of economics and design.' },
-  { id: 'dotcross', name: 'Dot and cross product', strand: 'geometry', tier: 7, col: 6, prereqs: ['vectors'], explore: 'none', tracks: ['physics', 'engineering'],
+  { id: 'dotcross', name: 'Dot and cross product', strand: 'geometry', tier: 7, col: 6, prereqs: ['vectors'], explore: 'none', tracks: ['physics', 'engineering', 'computing'],
     why: 'Work done by a force, the turning effect of a spanner, and lighting in 3D games.' },
-  { id: 'normal', name: 'Normal distribution', strand: 'data', tier: 7, col: 8, prereqs: ['mean', 'prob'], explore: 'none', tracks: ['physics', 'economics', 'engineering'],
+  { id: 'normal', name: 'Normal distribution', strand: 'data', tier: 7, col: 8, prereqs: ['mean', 'prob'], explore: 'none', tracks: ['physics', 'economics', 'engineering', 'computing'],
     why: 'Heights, measurement errors and exam marks cluster in the same bell shape.' },
-  { id: 'regression', name: 'Linear regression', strand: 'data', tier: 7, col: 9, prereqs: ['lingraph', 'mean'], explore: 'none', tracks: ['economics'],
-    why: 'Drawing the best straight line through messy data to spot a trend and make a forecast.' }
+  { id: 'regression', name: 'Linear regression', strand: 'data', tier: 7, col: 9, prereqs: ['lingraph', 'mean'], explore: 'none', tracks: ['economics', 'computing'],
+    why: 'Drawing the best straight line through messy data to spot a trend and make a forecast.' },
+  // Computing (columns 10-11). Column 10: how machines represent and process information; column 11: algorithms and security.
+  { id: 'bits', name: 'Bits and binary', strand: 'computing', tier: 0, col: 10, prereqs: ['pv'], explore: 'bits',
+    why: 'Every photo, song and message on a phone is stored as long rows of 0s and 1s.' },
+  { id: 'algo', name: 'Algorithms: step by step', strand: 'computing', tier: 0, col: 11, prereqs: [], explore: 'none',
+    why: 'Recipes, sat-nav directions and the rules of a game are all exact sets of steps.' },
+  { id: 'logic', name: 'Logic: AND, OR, NOT', strand: 'computing', tier: 1, col: 10, prereqs: ['bits'], explore: 'gates',
+    why: 'Search filters, game rules and alarm systems all decide things with AND, OR and NOT.' },
+  { id: 'bytes', name: 'Bytes, hex and data', strand: 'computing', tier: 1, col: 11, prereqs: ['bits', 'mult'], explore: 'none',
+    why: 'Colour codes, file sizes and the letters in a text message are all bytes.' },
+  { id: 'gates', name: 'Logic gates and circuits', strand: 'computing', tier: 2, col: 10, prereqs: ['logic'], explore: 'gates',
+    why: 'Billions of tiny gates in every chip add, compare and decide.' },
+  { id: 'searchsort', name: 'Searching and sorting', strand: 'computing', tier: 2, col: 11, prereqs: ['algo', 'dec'], explore: 'none',
+    why: 'Finding a song in a playlist or ranking a league table needs a good search or sort.' },
+  { id: 'binarith', name: 'Binary arithmetic', strand: 'computing', tier: 3, col: 10, prereqs: ['bits', 'neg'], explore: 'none',
+    why: 'How a computer adds, stores negative numbers and sometimes overflows.' },
+  { id: 'ciphers', name: 'Codes and ciphers', strand: 'computing', tier: 3, col: 11, prereqs: ['bytes', 'mult'], explore: 'none',
+    why: 'Secret messages, from Roman generals to the padlock in a web browser.' },
+  { id: 'cpu', name: 'How a CPU works', strand: 'computing', tier: 4, col: 10, prereqs: ['gates', 'binarith'], explore: 'none',
+    why: 'Every app runs as millions of tiny fetch, decode and execute steps each second.' },
+  { id: 'bigo', name: 'Algorithm efficiency', strand: 'computing', tier: 4, col: 11, prereqs: ['searchsort', 'indices'], explore: 'none',
+    why: 'Why some programs stay fast with a million items and others grind to a halt.' },
+  { id: 'errors', name: 'Error detection', strand: 'computing', tier: 5, col: 10, prereqs: ['gates', 'prob'], explore: 'none',
+    why: 'QR codes, barcodes and Wi-Fi spot and fix damaged bits automatically.' },
+  { id: 'hashing', name: 'Hashing and passwords', strand: 'computing', tier: 5, col: 11, prereqs: ['ciphers', 'prob'], explore: 'none',
+    why: 'Websites check your password without ever storing it.' },
+  { id: 'pubkey', name: 'Public-key cryptography', strand: 'computing', tier: 6, col: 10, prereqs: ['ciphers', 'indices'], explore: 'none',
+    why: 'The padlock in a browser lets two strangers agree a secret in public.' },
+  { id: 'graphs', name: 'Graphs and shortest paths', strand: 'computing', tier: 6, col: 11, prereqs: ['bigo', 'matrices'], explore: 'none',
+    why: 'Sat-navs, social networks and the internet itself are graphs.' },
+  { id: 'automata', name: 'State machines and computability', strand: 'computing', tier: 7, col: 10, prereqs: ['logic', 'funcs'], explore: 'none', tracks: ['computing'],
+    why: 'Traffic lights, lifts and text search are state machines; some problems no program can solve.' },
+  { id: 'neural', name: 'Neural networks', strand: 'computing', tier: 7, col: 11, prereqs: ['diff', 'matrices'], explore: 'none', tracks: ['computing'],
+    why: 'Speech recognition, photo search and recommendation systems learn from examples.' }
 ];
 
 export const BY_ID: Record<string, Concept> = Object.fromEntries(CONCEPTS.map((c) => [c.id, c]));
 
 export const STRAND_LABEL: Record<string, string> = {
-  number: 'Number', rate: 'Rate and change', algebra: 'Algebra', geometry: 'Geometry', data: 'Data'
+  number: 'Number', rate: 'Rate and change', algebra: 'Algebra', geometry: 'Geometry', data: 'Data', computing: 'Computing'
 };
 
 export interface Misconception { name: string; student: string; parent: string }
 
-export const MISCONCEPTIONS: Record<string, Misconception> = {
+const BASE_MISCONCEPTIONS: Record<string, Misconception> = {
   'place-value': { name: 'Mixing up decimal places',
     student: 'Check which place the digit sits in: tenths, hundredths or thousandths.',
     parent: 'mixes up tenths, hundredths and thousandths' },
@@ -376,3 +410,5 @@ export const MISCONCEPTIONS: Record<string, Misconception> = {
     student: 'A line fitted to data from 1 to 10 says little about 60: the pattern may change.',
     parent: 'trusts a line of best fit far outside the data it was built from' }
 };
+
+export const MISCONCEPTIONS: Record<string, Misconception> = { ...BASE_MISCONCEPTIONS, ...CS_MISC };

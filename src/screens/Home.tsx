@@ -89,7 +89,7 @@ export function Home({ state }: { state: AppState }) {
       {(askTrack || trackCard) && (
         <div className="card stack" aria-labelledby="home-track">
           <div><h2 id="home-track">Choose your degree track</h2>
-            <p className="muted" style={{ marginTop: 4 }}>You’ve reached the university core. Tier 7 has topics for physics, economics and engineering. Pick one to focus your suggestions; you can change it any time on the Me page.</p></div>
+            <p className="muted" style={{ marginTop: 4 }}>You’ve reached the university core. Tier 7 has topics for physics, economics, engineering and computing. Pick one to focus your suggestions; you can change it any time on the Me page.</p></div>
           <TrackPicker state={state} labelId="home-track" />
         </div>
       )}

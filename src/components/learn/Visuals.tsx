@@ -1,4 +1,5 @@
 import type { GraphPlot, Visual } from '../../data/lessons';
+import { GATE_H, GATE_RULE, GateWithWires, gateOut, gateRows, IN_Y, OUT_X, type GateName } from './Gates';
 
 // Diagrams for the Learn pages. All colours come from the theme tokens, so they work in light and dark.
 const INK = 'var(--ink)', INK2 = 'var(--ink-2)', BRAND = 'var(--brand)', AMBER = 'var(--amber)', FLAG = 'var(--flag)', GRID = 'var(--grid)', SOFT = 'var(--brand-soft)';
@@ -6,7 +7,22 @@ const txt = (size = 12, fill = INK2, weight = 400) => ({ fill, fontSize: size, f
 const mathFont = { fontFamily: 'var(--font-display)' };
 
 export function VisualView({ v, label }: { v: Visual; label: string }) {
-  return <figure className="visual" role="img" aria-label={label}>{render(v)}</figure>;
+  return <figure className="visual" role="img" aria-label={describe(v, label)}>{render(v)}</figure>;
+}
+
+/** Computing diagrams say what they show, so a screen reader gets the numbers too. */
+function describe(v: Visual, label: string) {
+  if (v.kind === 'bits') {
+    const { digits, places, total } = bitInfo(v.bits);
+    const on = places.filter((_, i) => digits[i] === '1');
+    const sum = v.label?.includes(`= ${total}`) ? '' : `; ${on.length > 1 ? on.join(' + ') + ' = ' : ''}${total}`;
+    return `${label}: ${v.label ? v.label + ', ' : ''}the bits ${v.bits} under place values ${places.join(', ')}${sum}`;
+  }
+  if (v.kind === 'gate') {
+    const rows = gateRows(v.gate).map(([a, b]) => (v.gate === 'NOT' ? `A ${a} gives ${gateOut(v.gate, a, b)}` : `A ${a}, B ${b} gives ${gateOut(v.gate, a, b)}`));
+    return `${label}: the ${v.gate} gate symbol and its truth table. The output is ${GATE_RULE[v.gate]}. ${rows.join('; ')}.`;
+  }
+  return label;
 }
 
 function render(v: Visual) {
@@ -22,7 +38,79 @@ function render(v: Visual) {
     case 'vectors': return <Vectors {...v} />;
     case 'argand': return <Argand points={v.points} />;
     case 'matrix': return <Matrix m={v.m} eigen={v.eigen} />;
+    case 'bits': return <BitRow bits={v.bits} caption={v.label} />;
+    case 'gate': return <GateFigure gate={v.gate} />;
   }
+}
+
+/* ---------- Computing: bits and gates ---------- */
+function bitInfo(bits: string) {
+  const digits = bits.replace(/[^01]/g, '').split('');
+  const n = digits.length;
+  const places = digits.map((_, i) => 2 ** (n - 1 - i));
+  const total = digits.reduce((acc, d, i) => acc + (d === '1' ? places[i] : 0), 0);
+  return { digits, places, total };
+}
+
+function BitRow({ bits, caption }: { bits: string; caption?: string }) {
+  const { digits, places, total } = bitInfo(bits);
+  // A space in the string splits nibbles: leave a small gap before that cell.
+  const gapBefore = new Set<number>();
+  { let k = 0; for (const ch of bits) { if (ch === ' ') gapBefore.add(k); else if (ch === '0' || ch === '1') k++; } }
+  const cw = 42, gap = 10;
+  const xs: number[] = [];
+  { let x = 0; digits.forEach((_, i) => { if (gapBefore.has(i) && i > 0) x += gap; xs.push(x); x += cw; }); }
+  const inner = (xs[xs.length - 1] ?? 0) + cw;
+  const width = Math.max(inner + 8, 300), x0 = (width - inner) / 2;
+  const on = places.filter((_, i) => digits[i] === '1');
+  const sum = on.length > 1 ? `${on.join(' + ')} = ${total}` : String(total);
+  return (
+    <svg viewBox={`0 0 ${width} ${caption ? 142 : 124}`} width="100%" style={{ maxWidth: Math.max(width, 360) }}>
+      <g transform={`translate(${x0} 0)`}>
+        {digits.map((d, i) => (
+          <g key={i}>
+            <text x={xs[i] + cw / 2} y={20} textAnchor="middle" style={txt(places[i] >= 100 ? 11 : 12, INK2, 600)}>{places[i]}</text>
+            <rect x={xs[i] + 2} y={28} width={cw - 4} height={46} rx={7} style={{ fill: d === '1' ? BRAND : 'var(--surface)', stroke: d === '1' ? BRAND : 'var(--line)', strokeWidth: 1.5 }} />
+            <text x={xs[i] + cw / 2} y={60} textAnchor="middle" style={{ ...txt(24, d === '1' ? 'var(--brand-ink)' : INK2, 700), ...mathFont }}>{d}</text>
+          </g>
+        ))}
+      </g>
+      <text x={width / 2} y={102} textAnchor="middle" style={{ ...txt(15, INK, 700), ...mathFont }}>{sum}</text>
+      {digits.length > 1 && <text x={width / 2} y={120} textAnchor="middle" style={txt(11)}>each place is worth 2 times the place to its right</text>}
+      {caption && <text x={width / 2} y={138} textAnchor="middle" style={txt(12, 'var(--brand-text)', 700)}>{caption}</text>}
+    </svg>
+  );
+}
+
+function GateFigure({ gate }: { gate: GateName }) {
+  const rows = gateRows(gate);
+  const one = gate === 'NOT';
+  // Symbol on the left (wires from x 26 to the output), truth table on the right.
+  const gx = 52, gy = 40, lead = 26, tx = gx + OUT_X[gate] + lead + 34;
+  const cols = one ? ['A', 'Q'] : ['A', 'B', 'Q'];
+  const cw = 30, rh = 22, ty = 22;
+  const width = tx + cols.length * cw + 10;
+  return (
+    <svg viewBox={`0 0 ${width} 140`} width="100%" style={{ maxWidth: Math.round(width * 1.5) }}>
+      <g transform={`translate(${gx} ${gy})`}>
+        <GateWithWires gate={gate} lead={lead} />
+        {IN_Y(gate).map((y, i) => <text key={i} x={-lead - 6} y={y + 5} textAnchor="end" style={{ ...txt(14, INK, 700), ...mathFont }}>{i ? 'B' : 'A'}</text>)}
+        <text x={OUT_X[gate] + lead + 6} y={24 + 5} style={{ ...txt(14, INK, 700), ...mathFont }}>Q</text>
+        <text x={OUT_X[gate] / 2 - 2} y={GATE_H + 26} textAnchor="middle" style={{ ...txt(14, 'var(--brand-text)', 700), ...mathFont }}>{gate}</text>
+      </g>
+      <g transform={`translate(${tx} ${ty})`}>
+        <rect x={-4} y={-16} width={cols.length * cw + 8} height={rh * (rows.length + 1) + 6} rx={6} style={{ fill: 'var(--surface)', stroke: 'var(--line)' }} />
+        {cols.map((c, j) => <text key={c} x={j * cw + cw / 2} y={0} textAnchor="middle" style={{ ...txt(13, c === 'Q' ? 'var(--brand-text)' : INK2, 700), ...mathFont }}>{c}</text>)}
+        <line x1={0} y1={7} x2={cols.length * cw} y2={7} style={{ stroke: 'var(--line)', strokeWidth: 1.5 }} />
+        <line x1={(cols.length - 1) * cw} y1={-14} x2={(cols.length - 1) * cw} y2={rh * rows.length + 8} style={{ stroke: 'var(--line)', strokeWidth: 1.5 }} />
+        {rows.map(([a, b], i) => {
+          const q = gateOut(gate, a, b);
+          const vals = one ? [a, q] : [a, b, q];
+          return vals.map((v, j) => <text key={`${i}-${j}`} x={j * cw + cw / 2} y={rh * (i + 1) + 2} textAnchor="middle" style={{ ...txt(14, j === vals.length - 1 ? (q ? BRAND : INK2) : INK, j === vals.length - 1 ? 700 : 500), ...mathFont }}>{v}</text>);
+        })}
+      </g>
+    </svg>
+  );
 }
 
 function PlaceValue({ n }: { n: string }) {

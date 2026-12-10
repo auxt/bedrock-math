@@ -53,7 +53,7 @@ export function Onboarding() {
           <div className="stack" style={{ gap: 8 }}>
             <div style={{ fontWeight: 700 }} id="ob-track">Heading for a degree? Pick a track (optional)</div>
             <TrackPicker labelId="ob-track" value={track} onChange={setTrack} />
-            <p className="small muted">It focuses the top of your map on physics, economics or engineering topics. You can change it later.</p>
+            <p className="small muted">It focuses the top of your map on physics, economics, engineering or computing topics. You can change it later.</p>
           </div>
         )}
         <div className="row">

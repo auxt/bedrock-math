@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { BY_ID } from '../data/concepts';
 import { makeItem, makeRealItem, makeRng } from '../data/items';
 import { Question, type QResult } from '../components/Question';
-import { BalanceScale, DerivativeZoom, DroneLaunch, FractionBars, NumberLineZoom, RiemannSum, Scaler } from '../components/Interactives';
+import { BalanceScale, BitSwitches, DerivativeZoom, DroneLaunch, FractionBars, LogicGates, NumberLineZoom, RiemannSum, Scaler } from '../components/Interactives';
 import { MissionBikeBus } from '../components/MissionBikeBus';
 import { Mission } from '../components/missions';
 import { BackIcon } from '../components/Icons';
@@ -118,6 +118,8 @@ function LessonRun({ state, id, onRestart }: { state: AppState; id: string; onRe
       case 'drone': return <DroneLaunch onDone={done} onPredict={predict} />;
       case 'zoom': return <DerivativeZoom onDone={done} onPredict={predict} />;
       case 'riemann': return <RiemannSum onDone={done} onPredict={predict} />;
+      case 'bits': return <BitSwitches onDone={done} onPredict={predict} />;
+      case 'gates': return <LogicGates mode={id === 'gates' ? 'circuits' : 'logic'} onDone={done} onPredict={predict} />;
       default: return null;
     }
   };

@@ -74,7 +74,10 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .home-picks > :first-child { grid-column: 1 / -1; }
 .terrain .tile:focus, .terrain .tile:focus-visible { outline: none; }
 .terrain .tile:focus-visible rect { stroke: var(--focus); stroke-width: 3; }
-@media (max-width: 759px) { .mapwrap svg { min-width: 820px; } }
+.terrain .strand-bg { fill: var(--surface-2); }
+.terrain .strand-bg.computing { fill: color-mix(in srgb, var(--brand-soft) 60%, var(--surface-2)); stroke: color-mix(in srgb, var(--brand) 18%, transparent); stroke-width: 1; }
+/* Below about 1280 px wide the 11-column map would shrink its labels too far, so it scrolls sideways inside its card instead. */
+.mapwrap svg { min-width: 990px; }
 
 /* shell */
 .shell { min-height: 100%; display: grid; grid-template-columns: 88px minmax(0, 1fr); }
@@ -182,5 +185,25 @@ svg text { font-family: var(--font-body); }
   body { background: #FFFFFF; }
   .card { break-inside: avoid; }
   .mapwrap { overflow: visible; }
+  .mapwrap svg { min-width: 0 !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* computing explorers: bit switches and truth tables */
+.bits-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.bit-col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.bitswitch { width: 100%; min-height: 64px; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--surface-2); color: var(--ink-2); font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; cursor: pointer; transition: background 150ms ease, color 150ms ease; }
+.bitswitch[aria-checked="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.bitswitch:disabled { cursor: default; opacity: 0.75; }
+.bitswitch[aria-checked="true"]:disabled { opacity: 1; }
+.bits-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: 1.15rem; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-2); }
+@media (max-width: 420px) { .bits-row { gap: 3px; } .bitswitch { font-size: 1.25rem; } }
+table.truth { border-collapse: collapse; font-size: 1rem; width: 100%; max-width: 240px; }
+table.truth th, table.truth td { padding: 5px 10px; text-align: center; border-bottom: 1px solid var(--line); }
+table.truth th:last-child, table.truth td:last-child { border-left: 2px solid var(--line); font-weight: 700; color: var(--brand-text); }
+table.truth tr.now td { background: var(--amber-soft); }
+.class-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.class-links a { font-weight: 700; }
+.class-links li { padding-left: 14px; position: relative; }
+.class-links li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+.cls-onmap a { font-weight: 700; }

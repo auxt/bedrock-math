@@ -7,6 +7,7 @@ const CHOICES: { id: TrackChoice; label: string; sub: string }[] = [
   { id: 'physics', label: 'Physics', sub: 'Oscillations, series, vectors in 3D' },
   { id: 'economics', label: 'Economics', sub: 'Optimising with limits, trends in data' },
   { id: 'engineering', label: 'Engineering', sub: 'Numerical methods, vibrations, design limits' },
+  { id: 'computing', label: 'Computing', sub: 'State machines, neural networks, graphics and data' },
   { id: 'all', label: 'All tracks', sub: 'Keep every degree topic on' }
 ];
 

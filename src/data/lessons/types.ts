@@ -32,7 +32,9 @@ export type Visual =
   | { kind: 'graph'; plot: GraphPlot }
   | { kind: 'vectors'; a: [number, number]; b?: [number, number]; sum?: boolean; angle?: boolean } // components between −5 and 5
   | { kind: 'argand'; points: { re: number; im: number; label: string }[] }   // complex numbers, values between −5 and 5
-  | { kind: 'matrix'; m: [[number, number], [number, number]]; eigen?: boolean }; // unit square before and after; eigen marks directions that stay on their line
+  | { kind: 'matrix'; m: [[number, number], [number, number]]; eigen?: boolean } // unit square before and after; eigen marks directions that stay on their line
+  | { kind: 'bits'; bits: string; label?: string }                        // a row of bit cells under their place values (128 … 1); bits like '01001101' (1–8 bits), a space splits nibbles
+  | { kind: 'gate'; gate: 'AND' | 'OR' | 'NOT' | 'XOR' | 'NAND' | 'NOR' }; // a logic-gate symbol beside its truth table
 
 export interface LessonContent {
   big: string;                                   // the big idea in one or two plain sentences

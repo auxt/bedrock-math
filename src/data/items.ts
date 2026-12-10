@@ -1,6 +1,7 @@
 import type { Interest, Item } from '../engine/types';
 import { byInterest, fmt, gcd, int, makeRng, mk, pick, shuffle, type Gen, type Rng } from './gen-utils';
 import { ADVANCED } from './items-advanced';
+import { CS_GEN } from './computing';
 import { TRACK } from './items-track';
 
 export { fmt, makeRng };
@@ -290,7 +291,7 @@ export const GENERATORS: Record<string, Gen> = {
   }
 };
 
-Object.assign(GENERATORS, ADVANCED, TRACK);
+Object.assign(GENERATORS, ADVANCED, TRACK, CS_GEN);
 
 export function makeItem(conceptId: string, r: Rng): Item {
   return GENERATORS[conceptId].gen(r);

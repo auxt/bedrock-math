@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useState } from 'react';
 import { CLASSES, type ChartData, type ClassBlock, type ClassCourse, type ClassExercise, type ClassLesson, type ClassUnit } from '../data/classes';
 import { BackIcon } from '../components/Icons';
+import { BY_ID } from '../data/concepts';
+import { MAP_LINKS } from '../data/classes/links';
 import { VisualView } from '../components/learn/Visuals';
 import { PyChart } from '../components/python/PyChart';
 import { CodeText, EditorKeysHelp, PythonWindow } from '../components/python/PythonWindow';
@@ -251,6 +253,9 @@ export function ClassLessonPage({ state, lessonId }: { state: AppState; lessonId
       <div className="stack" style={{ gap: 6 }}>
         <h1>{lesson.title}</h1>
         <p className="muted"><ClassText text={lesson.summary} /></p>
+        {MAP_LINKS[lesson.id] && (
+          <p className="small cls-onmap">On the map: {MAP_LINKS[lesson.id].map((c, i) => <Fragment key={c}>{i ? ', ' : ''}<a href={`#explain-${c}`}>{BY_ID[c].name}</a></Fragment>)}</p>
+        )}
       </div>
       <div className="stack py-blocks">
         {lesson.blocks.map((b, k) => <Block key={`${lesson.id}-${k}`} b={b} i={k} lesson={lesson} />)}

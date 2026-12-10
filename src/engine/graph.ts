@@ -1,7 +1,7 @@
 import { BY_ID, CONCEPTS } from '../data/concepts';
 import type { AppState, ConceptRecord, Status, Track } from './types';
 
-export const TRACK_LABEL: Record<Track, string> = { physics: 'Physics', economics: 'Economics', engineering: 'Engineering' };
+export const TRACK_LABEL: Record<Track, string> = { physics: 'Physics', economics: 'Economics', engineering: 'Engineering', computing: 'Computing' };
 
 /** True for a degree-track concept outside the learner's chosen track (no track or 'all' = nothing is off-track). */
 export function offTrack(s: AppState, id: string): boolean {
